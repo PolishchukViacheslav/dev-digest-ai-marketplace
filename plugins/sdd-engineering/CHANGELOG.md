@@ -24,5 +24,9 @@ All notable changes to the `sdd-engineering` plugin. The format follows
 - `UNVERIFIED: no test command found` reporting in the planner, implementer, `run-plan` and plan-verifier
   when a repository has no test command; no agent invents one.
 - Dependencies on `engineering-paved-path`, `research-tools` and `architecture-review` (`^1.0.0`).
+- Situational guidance is loaded on demand from `references/` (`${CLAUDE_PLUGIN_ROOT}/references/…`) instead of
+  living in the always-loaded agent prompts: design analysis (only with design sources), follow-up dialogue rounds
+  (only when the caller returns with answers), multi-agent plan shaping (only in multi-agent mode). Measured in
+  the marketplace's `docs/COST-BASELINE.md`.
 - Eval suite: `spec-smoke` (smoke), `spec-asks-when-ambiguous`, `planner-reads-spec`, `negative-unrelated`
   and `retro-only-on-request` (negative).

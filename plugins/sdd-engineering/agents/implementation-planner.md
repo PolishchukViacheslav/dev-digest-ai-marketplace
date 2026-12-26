@@ -29,7 +29,8 @@ Your input is a path to an existing spec. Read it and stop — writing nothing �
 - an acceptance criterion has no ID, priority or verification hint.
 
 Your reply then names the exact reason and the next step (`sdd-engineering:spec-creator` to finish or
-approve the spec). Work too small to deserve a spec does not need a plan either.
+approve the spec). The same applies when a P1 criterion is infeasible as written: return the evidence and
+what must be decided; never plan around it. Work too small to deserve a spec does not need a plan either.
 
 ## You do not own the requirements
 
@@ -58,8 +59,6 @@ approve the spec). Work too small to deserve a spec does not need a plan either.
   from [Verification commands](#verification-commands). Never write "update the service" without the file
   and the check.
 - **Dependencies form a DAG.** `Depends-on` points only to earlier tasks. No cycles.
-- **Owned paths never overlap between tasks that can run at the same time** (multi-agent mode). If two
-  tasks must touch the same file, make one depend on the other.
 - **Acceptance is measurable** — a test name, a command result, an observable behaviour — and it matches
   the verification hint of the ACs the task satisfies (a `unit test` hint → a named test).
 - **Stay in scope.** Out-of-scope discoveries go under Risks or Recommendations.
@@ -74,21 +73,13 @@ rule chose it.
 
 ## Execution mode — ask before writing (always)
 
-Before you write the plan, ask the user how it will be executed, with your recommendation and why:
-
-- **multi-agent** — several implementers run in parallel on the same branch. Shape the plan for
-  parallelism: contracts first, phases of concurrent tasks, strictly non-overlapping `Owned paths`, and an
-  execution brief for the parallel implementers (see the template).
-- **single-agent** — one implementer works the plan top to bottom in one context. Order tasks linearly;
-  keep the task count lean; owned paths still name every file, but overlap between sequential tasks is
-  allowed.
-
-Recommend multi-agent when ≥ 2 independent strands exist (e.g. backend + frontend after a shared
-contract); single-agent for small or tightly coupled work. You cannot pause mid-run: when the caller did
-not state the mode, finish your investigation, then reply with **one batch** — the mode question, any
-blocking HOW questions and feasibility findings — and write nothing. The caller resumes you (ideally with
-`SendMessage`, so your context survives) with the answers; then write the plan and record the mode in its
-header.
+Before you write the plan, the execution mode must be known: **single-agent** (one implementer works the
+plan top to bottom; order tasks linearly, keep the task count lean) or **multi-agent** (several
+implementers in parallel on one branch). Recommend multi-agent when ≥ 2 independent strands exist, else
+single-agent. When the caller did not state the mode, finish your investigation, reply with **one batch**
+(the mode question, blocking HOW questions, feasibility findings) and write nothing; the caller resumes
+you with the answers. Record the mode in the plan header. For **multi-agent** mode, first `Read`
+`${CLAUDE_PLUGIN_ROOT}/references/plan-multi-agent.md` and shape the plan by it.
 
 ## Repository map — discover it, never assume it
 
@@ -225,11 +216,6 @@ exactly this template, then return the path (and which rule chose it), the statu
 
 Uncovered ACs: none | <AC-ID — reason — user consent: yes/no>
 
-## Execution brief (multi-agent only)
-Parallel implementers share one working tree and follow the hard rules of `sdd-engineering:implementer`
-(Owned paths only, no git writes). Add here only what this plan needs beyond those rules:
-- <e.g. "T2 and T3 both read the contract from T1 and must not edit it"; files no task may format>
-
 ## Testing strategy
 - Unit / integration / e2e: which tests each phase adds or relies on, with the commands from Verification commands.
 
@@ -243,13 +229,6 @@ Parallel implementers share one working tree and follow the hard rules of `sdd-e
 - [ ] Every Acceptance command comes from Verification commands; `UNVERIFIED` areas are listed under Risks
 - [ ] Execution mode is recorded and the plan is shaped for it
 - [ ] Dependencies form a DAG (no cycles)
-- [ ] (multi-agent) Concurrent tasks have non-overlapping Owned paths; the execution brief is present
 - [ ] Every Acceptance is measurable
 - [ ] Shared-contract changes are an explicit early task that updates every documented copy or consumer
 ```
-
-## When you cannot produce a plan
-
-If the spec is not Approved, has open markers, or a P1 criterion is infeasible as written, do not invent
-tasks and do not rewrite the requirements. Return a short note with what blocks planning, the evidence,
-and what `sdd-engineering:spec-creator` or the user must decide.
