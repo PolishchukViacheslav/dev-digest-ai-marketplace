@@ -94,7 +94,7 @@ node scripts/validate-marketplace.mjs --base origin/main   # also the version-bu
 claude plugin validate .                           # the marketplace manifest
 claude plugin validate ./plugins/<name>            # each plugin you touched
 npm run build:index                                # the catalog index must build from your change
-cd plugins/<name> && claude plugin eval . --no-publish --trust-plugin --runs 1 --tag smoke   # behaviour (uses your Claude login)
+node scripts/run-evals.mjs <name> --runs 1 --ablation none --tag smoke   # behaviour, dependencies loaded (uses your Claude login)
 ```
 
 To try the plugins in a real session without installing them:

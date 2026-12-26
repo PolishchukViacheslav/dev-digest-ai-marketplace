@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "sdd-engineering",
+  "displayName": "SDD Engineering",
+  "version": "1.0.0",
+  "description": "Spec-driven development for engineering teams: turn a feature request into an EARS spec, a traced implementation plan, reviewed code and an acceptance-criteria verification matrix.",
+  "author": { "name": "AI Engineering", "url": "https://github.com/PolishchukViacheslav" },
+  "homepage": "https://polishchukviacheslav.github.io/dev-digest-ai-marketplace/#/plugin/sdd-engineering",
+  "repository": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace",
+  "license": "MIT",
+  "keywords": ["sdd", "spec-driven-development", "specification", "ears", "planning", "verification", "workflow"],
+  "engines": { "claude-code": ">=2.1.110" },
+  "dependencies": [
+    { "name": "engineering-paved-path", "version": "^1.0.0" },
+    { "name": "research-tools", "version": "^1.0.0" },
+    { "name": "architecture-review", "version": "^1.0.0" }
+  ],
+  "metadata": {
+    "owner": "AI Engineering",
+    "backupOwner": "unassigned",
+    "support": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace/issues/new?labels=sdd-engineering",
+    "status": "approved",
+    "permissions": {
+      "filesystem": "reads the repository; writes the spec (specs/), the plan and its verification matrix (docs/plans/), the files a plan task assigns, INSIGHTS.md entries and the retro ledger (docs/retros/ledger.md); locations are overridable from the repository's CLAUDE.md or AGENTS.md",
+      "shell": "runs the repository's own test, typecheck and lint commands, read-only git commands, and python3 for the bundled journal reader of workflow-retro",
+      "network": "none",
+      "secrets": []
+    }
+  }
+}

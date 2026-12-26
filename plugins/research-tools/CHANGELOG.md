@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this plugin are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the plugin uses
+[Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-12-27
+
+### Added
+
+- `researcher` agent: read-only research in the current repository (code, docs, config, git history) and on
+  the public internet, with fixed output templates, a citation for every claim and a clarification step for
+  requests that cannot be researched as asked.
+- Explicit list of the read-only shell commands the agent may run.
+- Eval suite: `researcher-reports-missing-config` (positive, tag `smoke`) and
+  `ignores-unit-conversion-question` (negative, tag `negative`).

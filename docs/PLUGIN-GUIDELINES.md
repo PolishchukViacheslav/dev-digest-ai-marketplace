@@ -197,14 +197,17 @@ least **(checked)**:
   `arm: both`);
 - tags: `smoke` on the cheapest positive case (used after install, update and rollback), `negative` on negative cases.
 
-Run before every release, from the plugin directory:
+Run before every release, from the repository root:
 
 ```bash
-claude plugin eval . --no-publish --runs 3
+node scripts/run-evals.mjs <plugin> --runs 3 --report     # add --allow-tools Write for cases that write files
 ```
 
-`scripts/eval-report.mjs` turns the result into `evals/REPORT.md`, which the release script requires for the version
-being tagged and the catalog shows as "last eval".
+`claude plugin eval <path>` on its own loads only the plugin under test; a plugin whose dependencies are missing is
+disabled and its cases silently test nothing. `scripts/run-evals.mjs` evaluates a scratch copy with the plugin's
+transitive dependencies (same commit) loaded, then `scripts/eval-report.mjs` turns the result into `evals/REPORT.md`,
+which CI requires for a new version, the release script checks, and the catalog shows as "last eval". Users check
+an installed plugin with `claude plugin eval <plugin>@dev-digest-ai-marketplace --tag smoke`.
 
 ## Versions and status
 
