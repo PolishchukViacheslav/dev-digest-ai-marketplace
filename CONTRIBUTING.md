@@ -120,8 +120,12 @@ Copied into every pull request by `.github/pull_request_template.md`:
 ## Review and merge
 
 - `CODEOWNERS` requests a review from the owner of every touched path. On its own it does not block a merge; the
-  `main` ruleset does: it requires a pull request, one approving review **from a code owner**, the `validate` checks to
-  pass, and a linear history. Repository administrators can bypass it only for emergencies (record why in the PR).
+  `main` ruleset does: it requires a pull request, one approving review **from a code owner**, resolved review threads
+  and the `validate` checks to pass; force pushes and deletion are blocked. Pull requests are merged with a merge commit
+  so the commits that release evidence refers to (eval runs, cost baselines) stay reachable from `main`. Repository
+  administrators can bypass the review only through a pull request, for emergencies or when the only code owner is the
+  author; record why in the pull request.
+- Release tags `*--v*` are protected by a tag ruleset: they can be created but never moved or deleted.
 - Platform rules (catalog, CI, validator, site, release tooling) are owned centrally; each plugin's content is owned by
   its domain team. A single central reviewer for everything becomes a queue; an unowned catalog collects duplicates.
 - Release tags are created from `main` after merge with `scripts/release.sh` ([docs/RELEASES.md](docs/RELEASES.md)).
