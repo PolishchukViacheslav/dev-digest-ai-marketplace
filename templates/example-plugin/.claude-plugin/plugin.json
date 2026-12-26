@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "example-plugin",
+  "version": "0.1.0",
+  "description": "Template: replace with one sentence on what the plugin does and for whom.",
+  "author": { "name": "AI Engineering", "url": "https://github.com/PolishchukViacheslav" },
+  "homepage": "https://polishchukviacheslav.github.io/dev-digest-ai-marketplace/#/plugin/example-plugin",
+  "repository": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace",
+  "license": "MIT",
+  "keywords": ["template"],
+  "engines": { "claude-code": ">=2.1.110" },
+  "dependencies": [],
+  "metadata": {
+    "owner": "<your team>",
+    "backupOwner": "<second person>",
+    "support": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace/issues/new?labels=example-plugin",
+    "status": "experimental",
+    "permissions": {
+      "filesystem": "read-only",
+      "shell": "none",
+      "network": "none",
+      "secrets": []
+    }
+  }
+}

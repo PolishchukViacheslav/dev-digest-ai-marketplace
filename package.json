@@ -1,0 +1,18 @@
+{
+  "name": "dev-digest-ai-marketplace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Claude Code plugin marketplace: validator and release tooling.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "validate": "node scripts/validate-marketplace.mjs",
+    "test:validate": "node --test scripts/validate-marketplace.test.mjs"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  }
+}

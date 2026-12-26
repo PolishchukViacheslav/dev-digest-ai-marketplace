@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "dev-digest-ai-marketplace",
+  "description": "Team marketplace of Claude Code plugins extracted from the DevDigest harness: a spec-driven development workflow and the shared skills and agents it depends on.",
+  "owner": {
+    "name": "AI Engineering",
+    "url": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace"
+  },
+  "plugins": []
+}
