@@ -55,7 +55,6 @@ jobs:
       - name: claude plugin validate (each plugin)
         run: |
           status=0
-          shopt -s nullglob
           for dir in plugins/*/; do
             echo "::group::${dir}"
             claude plugin validate "${dir}" || status=1
@@ -63,3 +62,44 @@ jobs:
           done
           exit $status
 
+  site:
+    name: site (index + build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # release tags and source commits go into the index
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            site/package-lock.json
+
+      - name: Install marketplace tooling
+        run: npm ci
+
+      - name: Index builder tests
+        run: npm run test:index
+
+      - name: Build the catalog index
+        run: npm run build:index
+
+      - name: Install site dependencies
+        working-directory: site
+        run: npm ci
+
+      - name: Typecheck
+        working-directory: site
+        run: npm run typecheck
+
+      - name: Unit tests
+        working-directory: site
+        run: npm test -- --run
+
+      - name: Build
+        working-directory: site
+        run: npm run build
