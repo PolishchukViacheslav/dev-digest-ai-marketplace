@@ -12,8 +12,11 @@
 // log record / data point. Cost is Claude Code's list-price estimate; the provider's bill is the source of truth.
 import { createServer } from 'node:http';
 import { appendFileSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const [mode, ...rest] = process.argv.slice(2);
+const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const [mode, ...rest] = isMain ? process.argv.slice(2) : [null];
 const opt = (name, fallback) => (rest.includes(name) ? rest[rest.indexOf(name) + 1] : fallback);
 const port = Number(opt('--port', 4318));
 
@@ -118,7 +121,9 @@ export function summarize(records) {
   };
 }
 
-if (mode === 'listen') {
+if (!isMain) {
+  // imported as a library (scripts/cost-experiment/run.mjs)
+} else if (mode === 'listen') {
   const file = rest.find((a) => !a.startsWith('--') && a !== String(port));
   if (!file) {
     console.error('usage: otel-capture.mjs listen <out.jsonl> [--port 4318]');
