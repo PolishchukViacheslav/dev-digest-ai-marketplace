@@ -1,0 +1,65 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Pin the CLI so a Claude Code release is never mistaken for a plugin regression. Bump deliberately.
+  CLAUDE_CODE_VERSION: 2.1.332
+
+jobs:
+  harness:
+    name: harness (manifests, policy, plugins)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the version-bump check diffs against the base branch
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install marketplace tooling
+        run: npm ci
+
+      - name: Validator unit tests
+        run: npm run test:validate
+
+      - name: Marketplace policy checks
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            node scripts/validate-marketplace.mjs --base "origin/${{ github.base_ref }}"
+          else
+            node scripts/validate-marketplace.mjs
+          fi
+
+      - name: Install Claude Code ${{ env.CLAUDE_CODE_VERSION }}
+        run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+
+      - name: claude plugin validate (marketplace)
+        run: claude plugin validate .
+
+      - name: claude plugin validate (each plugin)
+        run: |
+          status=0
+          shopt -s nullglob
+          for dir in plugins/*/; do
+            echo "::group::${dir}"
+            claude plugin validate "${dir}" || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+

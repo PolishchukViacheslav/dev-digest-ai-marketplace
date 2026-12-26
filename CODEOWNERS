@@ -1,0 +1,18 @@
+# Code owners for dev-digest-ai-marketplace.
+# GitHub requests a review from the owner of every path a pull request touches.
+# Owners do not block merges by themselves: the `main` ruleset turns on
+# "Require review from Code Owners" (see CONTRIBUTING.md#review-and-merge).
+#
+# Platform rules (catalog, CI, validator, site, release tooling) — Platform Engineering
+*                                   @PolishchukViacheslav
+/.claude-plugin/                    @PolishchukViacheslav
+/.github/                           @PolishchukViacheslav
+/scripts/                           @PolishchukViacheslav
+/site/                              @PolishchukViacheslav
+/docs/                              @PolishchukViacheslav
+
+# Plugin content — each plugin's domain owner
+/plugins/engineering-paved-path/    @PolishchukViacheslav
+/plugins/research-tools/            @PolishchukViacheslav
+/plugins/architecture-review/       @PolishchukViacheslav
+/plugins/sdd-engineering/           @PolishchukViacheslav
