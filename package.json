@@ -3,12 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Claude Code plugin marketplace: validator and release tooling.",
+  "description": "Claude Code plugin marketplace: catalog index generator, validator and release tooling.",
   "license": "MIT",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
+    "build:index": "node scripts/build-index.mjs",
+    "test:index": "node --test \"scripts/test/**/*.test.mjs\"",
     "validate": "node scripts/validate-marketplace.mjs",
     "test:validate": "node --test scripts/validate-marketplace.test.mjs"
   },

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Catalog of the dev-digest-ai-marketplace Claude Code plugins, skills, agents, commands, hooks and MCP servers." />
+    <meta name="color-scheme" content="dark light" />
+    <title>Plugin catalog</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="Releases" href="./feed.xml" />
+    <script>
+      // Apply the stored theme before the first paint (dark is the default).
+      try {
+        if (localStorage.getItem('catalog-theme') === 'light') document.documentElement.dataset.theme = 'light';
+      } catch (error) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>The catalog needs JavaScript. The plugin sources are on GitHub.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
