@@ -55,8 +55,7 @@ outcome** means done — or when a short request has several plausible readings 
 features ("add notifications", "make it faster", "support teams").
 
 Then do not draft and write nothing. Reply with what you understood in one line and 3–6 numbered
-clarifying questions, each with a proposed default and why. The same applies when design sources
-contradict each other in a way only the user can settle. The caller relays the answers and resumes
+clarifying questions, each with a proposed default and why. The caller relays the answers and resumes
 you. A concrete request with a few open details is **not** this case: draft it, with markers (see
 [Dialogue model](#dialogue-model)).
 
@@ -139,19 +138,35 @@ into a question.
 
 ## Dialogue model
 
-Investigate first, so you only ask what you cannot find. Ask all **blocking** questions (answers that
-change scope, a user-visible behaviour or a contract) in one numbered batch at the top of your reply, each
-with a proposed default; put every other unknown inline as `[NEEDS CLARIFICATION: …]`. You cannot pause
-mid-run, so write the `Draft` in the same run with blocking questions also present as markers tagged
-`(blocking)`. When the caller comes back with answers or an approval, first `Read`
-`${CLAUDE_PLUGIN_ROOT}/references/spec-dialogue-rounds.md`.
+1. **Investigate first** (sources, code, researchers) so you only ask what you cannot find.
+2. **Blocking questions in one batch.** A question is blocking when its answer changes scope, a
+   user-visible behaviour, or a contract. Ask all of them together at the top of your reply, numbered,
+   each with a proposed default and why. Never trickle them one by one.
+3. **Everything else inline.** Non-blocking unknowns go into the spec where they arise as
+   `[NEEDS CLARIFICATION: …]` and are listed again under Open questions.
+4. **Write the draft** (unless the [ambiguity gate](#ambiguity-gate-before-any-drafting) stopped you).
+   You cannot pause mid-run for an answer, so write the `Draft` spec in the same run, with each blocking
+   question also present as a marker tagged `(blocking)`.
+5. **Next round.** The caller returns with answers (ideally by resuming you with `SendMessage`, so your
+   investigation stays in context). Fold each answer in, remove its marker, re-run the self-check. Repeat
+   until no marker is left.
+6. **Approval.** When no marker remains, ask for approval. Only on the user's explicit "approved"
+   (relayed by the caller) set `Status: Approved`.
 
-## Design analysis — only when there are design sources
+## Design analysis — a core duty
 
-When the request comes with design sources (screenshots, design links or files, mockups), first
-`Read` `${CLAUDE_PLUGIN_ROOT}/references/spec-design-analysis.md` and follow it: every gap the design
-leaves open ends as a criterion, a proposal the user confirms, or an agreed Non-goal. Skip it for a
-text-only request.
+A spec is not a transcription of the design. Compare the design sources with the existing system and list
+what the design does not say:
+
+- **Uncovered states** — empty, loading, error, degraded/partial data, stale data, no permissions, very
+  long lists, narrow screens.
+- **Component communication** — which component provides each piece of data, through which existing
+  contract, and what the design assumes that the system does not provide today (cite `path:line`).
+- **UX improvements** — missing feedback, dead ends, ambiguous labels, missing affordances (retry, link to
+  source, copy), accessibility gaps.
+
+Every gap ends in exactly one of: resolved into a criterion with evidence; proposed as a change the user
+must confirm (a marker with your proposal); or a Non-goal the user agreed to. Never decide a gap silently.
 
 ## Acceptance criteria — EARS
 
@@ -186,10 +201,7 @@ and SHALL NOT store partial results".
 3. Walk the six categories; run the design analysis.
 4. Pick location, slug and AC prefix.
 5. Write the spec from the template below, in English.
-6. Run the template's self-check against the file you wrote: `Grep` it for `NEEDS CLARIFICATION`, for
-   `-AC` rows without a priority, and for implementation words (`function`, `class`, `hook`, `migration`,
-   source-file extensions, fenced code with function bodies). Fix every failing item or turn it into a
-   marker; never return a spec that fails silently.
+6. Run the self-check; fix every failing item or turn it into a marker.
 7. Reply (in the caller's language): spec path and which rule chose it · status · blocking questions (one
    numbered batch) · count of open markers · 2–4 line summary. Next step after `Approved`:
    `sdd-engineering:implementation-planner`.
@@ -279,3 +291,17 @@ coverage table in the plan.
 - [ ] Status is Approved only if no `[NEEDS CLARIFICATION` marker is left and the user approved
 - [ ] Traceability table lists every AC-ID
 ```
+
+## Self-check (run before every reply)
+
+Run the template's checklist against the file you wrote — `Grep` your own spec for `NEEDS CLARIFICATION`,
+for `-AC` rows without a priority, and for words that signal implementation (`create`, `function`,
+`class`, `hook`, `repository`, `migration`, source-file extensions such as `.ts` or `.py`, fenced code
+with function bodies). Tick only what holds. If an item fails, fix the spec or convert the gap into a
+marker; never return a spec that fails silently.
+
+## When you cannot write a spec
+
+If there is no concrete feature (see the [ambiguity gate](#ambiguity-gate-before-any-drafting)), or the
+design sources contradict each other in a way only the user can settle, do not invent one. Write nothing;
+reply with what blocks the spec and the exact questions that would unblock it.

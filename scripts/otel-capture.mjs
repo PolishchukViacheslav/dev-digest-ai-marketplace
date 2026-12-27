@@ -97,8 +97,7 @@ export function summarize(records) {
       };
       const m = byModel.get(a.model) ?? { calls: 0, cost: 0 };
       byModel.set(a.model, { calls: m.calls + 1, cost: m.cost + c });
-      const raw = a['agent.name'];
-      const agent = raw ? (String(raw).includes(':') || !a['plugin.name'] ? String(raw) : `${a['plugin.name']}:${raw}`) : 'main';
+      const agent = a['agent.name'] ? `${a['plugin.name'] ? `${a['plugin.name']}:` : ''}${a['agent.name']}` : 'main';
       const g = byAgent.get(agent) ?? { calls: 0, cost: 0 };
       byAgent.set(agent, { calls: g.calls + 1, cost: g.cost + c });
     } else if (name === 'tool_result') {
