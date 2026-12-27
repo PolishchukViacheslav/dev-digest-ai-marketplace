@@ -36,7 +36,8 @@ Reviewers also reject, even when the validator is green:
 ## Review before a plugin leaves experimental
 
 A plugin can be listed as `experimental` after a normal code review. Before `approved`, its owner and one reviewer from
-another team go through this list and record the result in the pull request that changes `metadata.status`:
+another team go through this list and record the result in `docs/reviews/<date>-<scope>.md`, linked from the pull
+request that changes `metadata.status` (latest: [2026-12-27](reviews/2026-12-27-approval.md)):
 
 - [ ] Read every `SKILL.md`, agent prompt, README and reference file. Look for hidden instructions (including in
       references loaded "on demand" and in HTML comments).
@@ -52,14 +53,16 @@ another team go through this list and record the result in the pull request that
 
 ## Permissions and secret slots
 
-The current plugins need no secrets and no network access:
+No plugin needs a secret. Only `research-tools` uses the network, and `sdd-engineering` reaches it through that
+agent. Limits marked *by instruction* are in the agent's prompt, not enforced by Claude Code: add `permissions.allow` /
+`deny` rules in settings when you need a hard limit.
 
 | Plugin | Filesystem | Shell | Network | Secret slots |
 |---|---|---|---|---|
-| engineering-paved-path | read (skills are instructions; one skill ships a TypeScript diagnostics script) | runs `typescript-expert` diagnostics when asked | none | none |
-| research-tools | read-only | read-only commands (`git log`, `grep`) | web search / fetch when the user asks for public sources | none |
-| architecture-review | read-only | read-only commands | none | none |
-| sdd-engineering | reads the repository; writes specs, plans and the files a plan assigns | runs the repository's own test, typecheck and lint commands | none | none |
+| engineering-paved-path 1.0.1 | instructions only; no skill pre-approves tools (`allowed-tools` removed in 1.0.1) | none of its own; examples run the repository's installed tools (`npx --no-install`) | none | none |
+| research-tools 1.0.2 | reads; no `Edit`/`Write` tool | `Bash` is not restricted by the plugin; read-only command list *by instruction* | `WebSearch`, `WebFetch` to public sites when the question needs it (*by instruction*) | none |
+| architecture-review 1.0.1 | reads the repository and a diff file; no `Edit`/`Write` tool | none (no `Bash` tool) | none | none |
+| sdd-engineering 1.1.2 | reads the repository; writes specs, plans, verification matrices, the files a plan assigns, `INSIGHTS.md` entries and the retro ledger; deep retro reads Claude Code session journals in the home directory | the repository's own test, typecheck and lint commands; read-only git; `python3` journal reader behind a prompt; `git add`/`git commit` by path only when the user asks run-plan for per-step commits; never push. Planner, spec-creator and verifier are read-only *by instruction* | none of its own; through `research-tools:researcher` | none |
 
 The authoritative copy is each plugin's `metadata.permissions`; the catalog site shows it on the plugin page.
 

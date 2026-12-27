@@ -19,6 +19,7 @@ update it at every stage change.
 | `sdd-engineering` owner | @PolishchukViacheslav | workflow behaviour, evals, releases |
 | `engineering-paved-path`, `research-tools`, `architecture-review` owner | @PolishchukViacheslav | skills and agents content |
 | Backup owner | unassigned — must be named before GA (exit criterion of stage 2) | |
+| Second approval reviewer (another team) | to be named — signs [the approval review](reviews/2026-12-27-approval.md) before GA | security checklist in SECURITY.md |
 | Beta volunteers | to be named, 3–5 engineers from one or two teams | install, use on real tasks, report |
 
 ## Stages and exit criteria
@@ -106,6 +107,7 @@ finding, a named owner, and a rollback path that has been rehearsed.
 | 2026-12-27 | 1 | Installed in finance-dashboard; spec → plan → run-plan → review gate → verifier → retro ran there | [ROLLBACK-REHEARSAL.md](ROLLBACK-REHEARSAL.md#run-the-workflow) |
 | 2026-12-27 | 1 | `sdd-engineering` 1.1.0 released, catalog and plugin updated separately, new behaviour passed its eval; rollback to stable 1.0.0 rehearsed with a green smoke eval; returned to latest | [ROLLBACK-REHEARSAL.md](ROLLBACK-REHEARSAL.md) |
 | 2026-12-27 | 1 | `research-tools` 1.0.1 (patch) released to test background auto-update in the consumer project | [ROLLBACK-REHEARSAL.md](ROLLBACK-REHEARSAL.md#auto-update-of-a-patch-release) |
+| 2026-12-27 | 1 | Approval security review: four blocking findings fixed in engineering-paved-path 1.0.1, research-tools 1.0.2 and sdd-engineering 1.1.2; three follow-ups open | [reviews/2026-12-27-approval.md](reviews/2026-12-27-approval.md) |
 
 ## Decision at day 30
 
