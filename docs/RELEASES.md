@@ -60,7 +60,7 @@ Release dependencies before the plugins that need their new versions. For the fi
    report with fewer runs or a lower threshold. Model behaviour varies between runs, so a gate of 1.00 over two or
    three runs fails good releases at random: on 2026-12-27 the released `sdd-engineering` 1.1.1 itself scored 0.90 on
    `spec-smoke` and 0.87 on `spec-covers-every-requirement` over 5 runs
-   ([approval review](reviews/2026-12-27-approval.md#release-evals-of-the-approved-versions)). The report lists every
+   ([approval review](reviews/2026-12-27-approval.md#release-evals-of-the-fixed-versions)). The report lists every
    grader that failed in any run. In the pull request, explain each case below 1.00. If the release changed that
    behaviour, also run the previous release on the same case with the same number of runs and show that the new one
    is not worse.
@@ -110,6 +110,19 @@ latest channel and its smoke eval passed in a consumer project.
 |---|---|---|---|---|---|
 | 2026-12-27 (first release) | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | release evals, `eb45020` |
 | 2026-12-27 (approval review) | 1.0.1 | 1.0.2 | 1.0.1 | 1.1.2 | [approval review](reviews/2026-12-27-approval.md); consumer smoke on the installed copies 1.00 over 3 runs |
+
+The status-only patches that followed (engineering-paved-path 1.0.2, research-tools 1.0.3, architecture-review 1.0.2,
+sdd-engineering 1.1.3: `metadata.status` back to `experimental` until the approval sign-off) change no prompt or tool,
+so stable stays on the versions above. Rolling back from latest to stable therefore changes the installed version again
+(for example research-tools 1.0.3 → 1.0.2).
+
+**sdd-engineering 1.1.3 is on `main` but not tagged.** Its release eval passed 4 of 6 cases (`spec-smoke` 0.50,
+`planner-reads-spec` 0.75), so `release.sh` refuses the tag. The prompts are byte-identical to 1.1.2, and the released
+1.1.2 tree scores the same 0.50 on `spec-smoke` in a run on the same evening: in every failing run the main session
+wrote the spec itself and never delegated to spec-creator. The eval environment changed, not the plugin. The tag waits
+until the gate passes again (follow-up 12 in the [approval review](reviews/2026-12-27-approval.md#follow-ups-from-the-evals));
+the gate is not bypassed. Until then the latest channel serves the untagged 1.1.3 from `main`, and the newest tag
+`sdd-engineering--v1.1.2` stays the version to pin.
 
 The source of truth is `.claude-plugin/marketplace.json` on the `stable` branch. A security fix is promoted as soon as
 its smoke eval passes, because stable must not keep a version a review blocked. After such a promotion, stable and

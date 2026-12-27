@@ -27,3 +27,5 @@ version-constrained dependencies need Claude Code 2.1.110 or later. The manifest
 | Version | Date | Notes |
 |---|---|---|
 | 1.0.0 | 2026-12-27 | First release. Roll back to this version if a later release misbehaves (roll back `engineering-paved-path` only to a `1.x` release). |
+| 1.0.1 | 2026-12-27 | Verification instructions that load the dependencies. Pinned by the stable channel. |
+| 1.0.2 | 2026-12-27 | Status `experimental` until the approval sign-off; release command follows the release gate. Current. |

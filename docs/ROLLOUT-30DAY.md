@@ -19,7 +19,7 @@ update it at every stage change.
 | `sdd-engineering` owner | @PolishchukViacheslav | workflow behaviour, evals, releases |
 | `engineering-paved-path`, `research-tools`, `architecture-review` owner | @PolishchukViacheslav | skills and agents content |
 | Backup owner | unassigned — must be named before GA (exit criterion of stage 2) | |
-| Second approval reviewer (another team) | to be named — signs [the approval review](reviews/2026-12-27-approval.md) before GA | security checklist in SECURITY.md |
+| Second approval reviewer (another team) | to be named — signs [the approval review](reviews/2026-12-27-approval.md); only then do the plugins become `approved` (SECURITY.md), which GA requires | security checklist in SECURITY.md |
 | Beta volunteers | to be named, 3–5 engineers from one or two teams | install, use on real tasks, report |
 
 ## Stages and exit criteria
@@ -80,7 +80,7 @@ is worth building.
 
 | Plugin | Today | Next step and its criteria |
 |---|---|---|
-| sdd-engineering | opt-in (`approved` in the catalog) | default-on for the target team after GA exit criteria. **Never required**: it is a generative workflow whose behaviour depends on model and context |
+| sdd-engineering | opt-in (`experimental` until the approval sign-off) | default-on for the target team after GA exit criteria. **Never required**: it is a generative workflow whose behaviour depends on model and context |
 | architecture-review | opt-in | default-on for repositories that have architecture docs, after ≥ 30 reviews with a false-positive rate the team accepts |
 | research-tools | opt-in | default-on once the beta shows no unwanted activations |
 | engineering-paved-path | installed as a dependency | stays a dependency; individual skills may be promoted when a team asks |
@@ -109,6 +109,7 @@ finding, a named owner, and a rollback path that has been rehearsed.
 | 2026-12-27 | 1 | `research-tools` 1.0.1 (patch) released to test background auto-update in the consumer project | [ROLLBACK-REHEARSAL.md](ROLLBACK-REHEARSAL.md#auto-update-of-a-patch-release) |
 | 2026-12-27 | 1 | Approval security review: four blocking findings fixed in engineering-paved-path 1.0.1, research-tools 1.0.2 and sdd-engineering 1.1.2; six follow-ups open (#6–#11) | [reviews/2026-12-27-approval.md](reviews/2026-12-27-approval.md) |
 | 2026-12-27 | 1 | Patch releases tagged from CI-green `f1b2c26`; consumer updated (catalog, then each plugin) and its smoke eval on the installed copies scored 1.00 over 3 runs; stable channel promoted to engineering-paved-path 1.0.1, research-tools 1.0.2, architecture-review 1.0.1, sdd-engineering 1.1.2 | [RELEASES.md](RELEASES.md#channels-latest-and-stable), branch `stable` |
+| 2026-12-27 | 1 | Status back to `experimental` in status-only patches (1.0.2, 1.0.3, 1.0.2; sdd-engineering 1.1.3 on `main`, tag held by the release gate): the second approval reviewer from another team has not signed, and SECURITY.md requires that before `approved` | [reviews/2026-12-27-approval.md](reviews/2026-12-27-approval.md) |
 
 ## Decision at day 30
 

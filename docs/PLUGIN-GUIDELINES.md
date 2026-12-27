@@ -90,7 +90,7 @@ plugin lives plus catalog `category` and `tags`. Do not repeat `version` or comp
     "owner": "AI Engineering",
     "backupOwner": "unassigned",
     "support": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace/issues/new?labels=sdd-engineering",
-    "status": "approved",
+    "status": "experimental",
     "permissions": {
       "filesystem": "reads the repository; writes specs/, docs/plans/ and the files a plan assigns",
       "shell": "runs the repository's own test, typecheck and lint commands",
@@ -138,6 +138,35 @@ procedure instead of copying it; a plugin never repeats a rule that belongs to t
 authorization and data access (MCP) in the README, and a security review before the plugin leaves `experimental`
 (see [SECURITY.md](SECURITY.md)). An MCP server that needs credentials or network access ships in its own opt-in plugin,
 never bundled with passive skills.
+
+## Hooks and MCP servers
+
+A plugin that ships hooks (`hooks/hooks.json` or `hooks` in `plugin.json`) or MCP servers (`.mcp.json` or
+`mcpServers` in `plugin.json`) declares each of them in `metadata.permissions` **(checked)**. The catalog shows the
+declaration on the component page next to what it reads from the config (event, matcher and command of a hook;
+transport, command or URL of a server).
+
+```json
+"permissions": {
+  "hooks": [
+    { "event": "PreToolUse", "matcher": "Bash", "sideEffects": "reads the proposed command and blocks it when it matches the deny list; writes nothing, sends nothing" }
+  ],
+  "mcp": [
+    { "server": "tickets", "auth": "TICKETS_TOKEN environment variable (read-only API token)", "dataAccessed": "reads titles, descriptions and comments of the tickets in one project; writes nothing", "tools": ["search_tickets", "get_ticket"] }
+  ]
+}
+```
+
+- `hooks[]`: `event` is an event the plugin hooks; `matcher` is optional and copied exactly from the hook config (an
+  entry without it covers every matcher of the event); `sideEffects` says what the hook changes, blocks or sends, or
+  `none`.
+- `mcp[]`: `server` is the key in the MCP config; `auth` is `none`, the environment variable names, or `OAuth …`;
+  `dataAccessed` says what data the server reads and writes; `tools` is optional.
+- List `tools` when you know them. Claude Code discovers MCP tools only at runtime, so without the list the catalog
+  says "discovered at runtime".
+- The validator fails on a hook handler or MCP server without an entry, on an empty `sideEffects`, `auth` or
+  `dataAccessed`, and on an entry that names an event, matcher or server the plugin does not have.
+- Name secret slots here (and in `permissions.secrets`), never their values.
 
 ## Paths and files at runtime
 
@@ -221,5 +250,8 @@ Any change to a prompt, skill or agent is a behaviour change: bump the version *
 run the evals. Without a bump, users keep their cached copy forever.
 
 Status moves `experimental → approved → default-on → required` only with evidence (runs, failure rate, no open critical
-security findings, owner, tested rollback). Generative workflows such as `sdd-engineering` never become `required`;
+security findings, owner, tested rollback). `experimental → approved` also needs the security review in
+[SECURITY.md](SECURITY.md#review-before-a-plugin-leaves-experimental) signed by a second reviewer from another team; an
+automated reviewer does not count. All four plugins stay `experimental` until that sign-off
+([approval review](reviews/2026-12-27-approval.md)). Generative workflows such as `sdd-engineering` never become `required`;
 `required` is for deterministic guardrails only. See [ROLLOUT-30DAY.md](ROLLOUT-30DAY.md).

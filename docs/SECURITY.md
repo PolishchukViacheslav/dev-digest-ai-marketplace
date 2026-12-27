@@ -36,7 +36,7 @@ Reviewers also reject, even when the validator is green:
 ## Review before a plugin leaves experimental
 
 A plugin can be listed as `experimental` after a normal code review. Before `approved`, its owner and one reviewer from
-another team go through this list and record the result in `docs/reviews/<date>-<scope>.md`, linked from the pull
+another team (a person; an automated reviewer can help but does not count) go through this list and record the result in `docs/reviews/<date>-<scope>.md`, linked from the pull
 request that changes `metadata.status` (latest: [2026-12-27](reviews/2026-12-27-approval.md)):
 
 - [ ] Read every `SKILL.md`, agent prompt, README and reference file. Look for hidden instructions (including in

@@ -33,7 +33,10 @@ export function marketplace(plugins) {
   };
 }
 
-/** A two-plugin marketplace: `base-skills` (skills) and `workflow` (agents, command, hook, MCP; depends on base-skills). */
+/**
+ * A two-plugin marketplace: `base-skills` (skills) and `workflow` (agents, command, hooks, MCP; depends on base-skills).
+ * `workflow` declares nothing in metadata.permissions.hooks / .mcp, so it covers the undeclared path.
+ */
 export function writeFullFixture(root) {
   write(root, '.claude-plugin/marketplace.json', marketplace([
     { name: 'base-skills', source: './plugins/base-skills', category: 'engineering', tags: ['skills'] },
@@ -95,7 +98,6 @@ export function writeFullFixture(root) {
         network: 'api.example.invalid',
         secrets: ['FIXTURE_TOKEN: read-only token'],
       },
-      mcpTools: { 'fixture-server': ['search', 'fetch'] },
     },
   });
   write(root, 'plugins/workflow/README.md', '# Workflow\n\nPlans and verifies features.\n');
@@ -121,6 +123,57 @@ export function writeFullFixture(root) {
         args: ['${CLAUDE_PLUGIN_ROOT}/server.js'],
         env: { FIXTURE_TOKEN: 'super-secret-value-123' },
         headers: { Authorization: 'Bearer header-secret-456' },
+      },
+    },
+  });
+}
+
+export const GUARD_SIDE_EFFECTS = 'reads the proposed shell command and blocks it when it matches the deny list; writes nothing';
+export const TICKETS_AUTH = 'TICKETS_TOKEN environment variable (read-only API token)';
+export const TICKETS_DATA = 'reads ticket titles, descriptions and comments of one project; writes nothing';
+
+/**
+ * A one-plugin marketplace: `guarded-tools` ships one hook (PreToolUse on Bash) and one MCP server (HTTP),
+ * both declared in metadata.permissions.
+ */
+export function writeDeclaredFixture(root) {
+  write(root, '.claude-plugin/marketplace.json', marketplace([
+    { name: 'guarded-tools', source: './plugins/guarded-tools', category: 'security', tags: ['hooks', 'mcp'] },
+  ]));
+  write(root, 'plugins/guarded-tools/.claude-plugin/plugin.json', {
+    name: 'guarded-tools',
+    version: '0.1.0',
+    description: 'A shell guard hook and a read-only tickets MCP server.',
+    author: { name: 'Security Team' },
+    license: 'MIT',
+    keywords: ['security', 'tickets'],
+    metadata: {
+      owner: 'Security Team',
+      support: 'https://example.invalid/issues',
+      status: 'experimental',
+      permissions: {
+        filesystem: 'none',
+        shell: 'a PreToolUse hook script',
+        network: 'mcp.example.invalid',
+        secrets: ['TICKETS_TOKEN: read-only API token'],
+        hooks: [{ event: 'PreToolUse', matcher: 'Bash', sideEffects: GUARD_SIDE_EFFECTS }],
+        mcp: [{ server: 'tickets', auth: TICKETS_AUTH, dataAccessed: TICKETS_DATA, tools: ['search_tickets', 'get_ticket'] }],
+      },
+    },
+  });
+  write(root, 'plugins/guarded-tools/README.md', '# Guarded Tools\n\n## Use case\n\nBlocks dangerous commands.\n');
+  write(root, 'plugins/guarded-tools/CHANGELOG.md', '# Changelog\n\n## [0.1.0] - 2026-12-27\n\n### Added\n\n- First release\n');
+  write(root, 'plugins/guarded-tools/hooks/hooks.json', {
+    hooks: {
+      PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: '${CLAUDE_PLUGIN_ROOT}/scripts/guard.sh', timeout: 10 }] }],
+    },
+  });
+  write(root, 'plugins/guarded-tools/.mcp.json', {
+    mcpServers: {
+      tickets: {
+        type: 'http',
+        url: 'https://mcp.example.invalid/tickets',
+        headers: { Authorization: 'Bearer tickets-secret-789' },
       },
     },
   });

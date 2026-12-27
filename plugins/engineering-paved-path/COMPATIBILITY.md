@@ -27,4 +27,5 @@ dependencies need Claude Code 2.1.110 or later. The manifest states the same ran
 | Version | Date | Notes |
 |---|---|---|
 | 1.0.0 | 2026-12-27 | First release. Roll back to this version if a later release misbehaves. |
-| 1.0.1 | 2026-12-27 | No skill pre-approves tools; `npx --no-install` in examples. Current. |
+| 1.0.1 | 2026-12-27 | No skill pre-approves tools; `npx --no-install` in examples. Pinned by the stable channel. |
+| 1.0.2 | 2026-12-27 | Status `experimental` until the approval sign-off. Current. |

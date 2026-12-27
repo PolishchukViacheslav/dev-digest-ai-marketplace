@@ -104,7 +104,7 @@ dependencies are missing stays disabled):
 
 ```bash
 node scripts/run-evals.mjs architecture-review --runs 1 --ablation none --tag smoke
-node scripts/run-evals.mjs architecture-review --runs 3 --report   # before a release; writes evals/REPORT.md
+node scripts/run-evals.mjs architecture-review --runs 5 --threshold 0.8 --report   # before a release; writes evals/REPORT.md
 ```
 
 ## Support

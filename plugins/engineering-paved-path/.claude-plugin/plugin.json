@@ -2,19 +2,36 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "engineering-paved-path",
   "displayName": "Engineering Paved Path",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Shared technical skills for TypeScript teams — TypeScript, React, testing, Fastify, onion architecture, Drizzle, PostgreSQL, Zod, security and Mermaid — kept in one canonical copy that workflow and review plugins depend on.",
-  "author": { "name": "AI Engineering", "url": "https://github.com/PolishchukViacheslav" },
+  "author": {
+    "name": "AI Engineering",
+    "url": "https://github.com/PolishchukViacheslav"
+  },
   "homepage": "https://polishchukviacheslav.github.io/dev-digest-ai-marketplace/#/plugin/engineering-paved-path",
   "repository": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace",
   "license": "MIT",
-  "keywords": ["skills", "typescript", "react", "testing", "fastify", "architecture", "drizzle", "postgresql", "zod", "security", "mermaid"],
-  "engines": { "claude-code": ">=2.1.110" },
+  "keywords": [
+    "skills",
+    "typescript",
+    "react",
+    "testing",
+    "fastify",
+    "architecture",
+    "drizzle",
+    "postgresql",
+    "zod",
+    "security",
+    "mermaid"
+  ],
+  "engines": {
+    "claude-code": ">=2.1.110"
+  },
   "metadata": {
     "owner": "AI Engineering",
     "backupOwner": "unassigned",
     "support": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace/issues/new?labels=engineering-paved-path",
-    "status": "approved",
+    "status": "experimental",
     "permissions": {
       "filesystem": "instructions only; no skill declares allowed-tools, so reads and edits follow the user's permission settings and cover only the files the request names",
       "shell": "none of its own; skills suggest the repository's own typecheck, test and lint commands, and typescript-expert examples use npx --no-install (no package downloads); every command goes through the user's permission prompts",

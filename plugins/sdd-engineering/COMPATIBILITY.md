@@ -20,7 +20,7 @@ resolves only from 2.1.110. On older versions install `engineering-paved-path`, 
 | `disable-model-invocation` on `run-plan` and `workflow-retro` | skills frontmatter | without it a client could start them automatically; both are meant to be manual |
 | `${CLAUDE_SKILL_DIR}` in `workflow-retro` | skills | `deep` mode cannot find its script; in-context mode still works |
 | `claude plugin eval` (maintainers only) | 2.1.269 | evals cannot run; the plugin itself works |
-| `plugin eval <name>@inline` with `--plugin-dir` dependencies (maintainers only) | 2.1.349 | on 2.1.269–2.1.348 evaluate the installed plugin by name instead; a bare `claude plugin eval .` loads no dependencies, so the run reports `dependency-unsatisfied` and the plugin does not load |
+| Dependencies during `claude plugin eval` (maintainers only) | not on 2.1.332 (the only version checked) | neither a path target nor an installed `<plugin>@<marketplace>` target loads the dependencies, so the plugin stays disabled and every case scores 0; run `node scripts/run-evals.mjs` from the marketplace repository, which evaluates a copy with the dependencies nested (`--installed` for the copies a project installed) |
 
 ## External tools
 
@@ -49,4 +49,5 @@ resolves only from 2.1.110. On older versions install `engineering-paved-path`, 
 | Version | Date | Notes |
 |---|---|---|
 | 1.0.0 | 2026-12-27 | First release. Roll back by pinning the tag `sdd-engineering--v1.0.0`. |
-| 1.1.2 | 2026-12-27 | Requirement coverage rule (1.1.0), dependency-loading eval instructions (1.1.1), narrowed `workflow-retro` tools and honest permissions metadata (1.1.2). Current. |
+| 1.1.2 | 2026-12-27 | Requirement coverage rule (1.1.0), dependency-loading eval instructions (1.1.1), narrowed `workflow-retro` tools and honest permissions metadata (1.1.2). Pinned by the stable channel. |
+| 1.1.3 | 2026-12-27 | Status `experimental` until the approval sign-off; README and COMPATIBILITY corrections. Current. |
