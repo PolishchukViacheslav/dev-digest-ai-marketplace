@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to this plugin are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the plugin uses
+[Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-12-27
+
+### Added
+
+- `architecture-reviewer` agent: read-only review of a diff, a folder or a file list against the current
+  repository's documented structural rules (CLAUDE.md / AGENTS.md, ARCHITECTURE.md, docs/architecture*,
+  ADRs, .claude/rules/*, dependency-cruiser and ESLint boundary configs, rules quoted by the caller).
+- Fallback to `engineering-paved-path:onion-architecture` (backend) and
+  `engineering-paved-path:react-frontend-architecture` (React) only when the repository documents no
+  structural rules.
+- Findings grouped as CRITICAL / HIGH / MEDIUM / LOW with `file:line` evidence, and a PASS / FAIL / NOT RUN
+  gate.
+- Dependency on `engineering-paved-path` `^1.0.0`.
+- Eval suite: `reviewer-flags-domain-import` (positive, tag `smoke`) and `ignores-git-question`
+  (negative, tag `negative`).

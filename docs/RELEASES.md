@@ -53,9 +53,7 @@ Release dependencies before the plugins that need their new versions. For the fi
 2. Run the evals locally (they call the model with your Claude Code login, so they are not part of CI):
 
    ```bash
-   cd plugins/<name>
-   claude plugin eval . --no-publish --trust-plugin --runs 3 --json evals/results/latest.json
-   node ../../scripts/eval-report.mjs <name> evals/results/latest.json   # writes evals/REPORT.md
+   node scripts/run-evals.mjs <name> --runs 3 --report    # loads the dependencies, writes evals/REPORT.md
    ```
 
    Commit `evals/REPORT.md` in the same pull request.

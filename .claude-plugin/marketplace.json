@@ -6,5 +6,30 @@
     "name": "AI Engineering",
     "url": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace"
   },
-  "plugins": []
+  "plugins": [
+    {
+      "name": "engineering-paved-path",
+      "source": "./plugins/engineering-paved-path",
+      "category": "engineering-practices",
+      "tags": ["skills", "typescript", "react", "testing", "security", "architecture"]
+    },
+    {
+      "name": "research-tools",
+      "source": "./plugins/research-tools",
+      "category": "research",
+      "tags": ["agent", "read-only", "research"]
+    },
+    {
+      "name": "architecture-review",
+      "source": "./plugins/architecture-review",
+      "category": "code-review",
+      "tags": ["agent", "read-only", "architecture", "review"]
+    },
+    {
+      "name": "sdd-engineering",
+      "source": "./plugins/sdd-engineering",
+      "category": "workflow",
+      "tags": ["workflow", "spec-driven-development", "planning", "verification"]
+    }
+  ]
 }

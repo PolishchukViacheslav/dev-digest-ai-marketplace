@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "research-tools",
+  "displayName": "Research Tools",
+  "version": "1.0.0",
+  "description": "A read-only researcher agent that finds information in the current repository or on the public internet and answers in a strict, cited format — for engineers and for agents that need facts before they plan or write.",
+  "author": { "name": "AI Engineering", "url": "https://github.com/PolishchukViacheslav" },
+  "homepage": "https://polishchukviacheslav.github.io/dev-digest-ai-marketplace/#/plugin/research-tools",
+  "repository": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace",
+  "license": "MIT",
+  "keywords": ["research", "agent", "read-only", "codebase-search", "documentation", "fact-checking"],
+  "engines": { "claude-code": ">=2.1.110" },
+  "metadata": {
+    "owner": "AI Engineering",
+    "backupOwner": "unassigned",
+    "support": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace/issues/new?labels=research-tools",
+    "status": "approved",
+    "permissions": {
+      "filesystem": "reads the repository and any directory the session can read; writes nothing",
+      "shell": "read-only commands only: git log, git show, git blame, git diff, git ls-files, git grep, ls, wc, file, head, tail and <tool> --version",
+      "network": "WebSearch and WebFetch to public sites, only when the question needs internet information",
+      "secrets": []
+    }
+  }
+}
