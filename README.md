@@ -4,10 +4,10 @@ Stable release channel of [dev-digest-ai-marketplace](https://github.com/Polishc
 
 | Plugin | Version | Tag | Commit |
 |---|---|---|---|
-| engineering-paved-path | 1.0.0 | `engineering-paved-path--v1.0.0` | `eb45020ae6c5e59c51776fb7ff3ca26b675713bc` |
-| research-tools | 1.0.0 | `research-tools--v1.0.0` | `eb45020ae6c5e59c51776fb7ff3ca26b675713bc` |
-| architecture-review | 1.0.0 | `architecture-review--v1.0.0` | `eb45020ae6c5e59c51776fb7ff3ca26b675713bc` |
-| sdd-engineering | 1.0.0 | `sdd-engineering--v1.0.0` | `eb45020ae6c5e59c51776fb7ff3ca26b675713bc` |
+| engineering-paved-path | 1.0.1 | `engineering-paved-path--v1.0.1` | `f1b2c26c43e282ce5a13b776a13a42de0fc4283f` |
+| research-tools | 1.0.2 | `research-tools--v1.0.2` | `f1b2c26c43e282ce5a13b776a13a42de0fc4283f` |
+| architecture-review | 1.0.1 | `architecture-review--v1.0.1` | `d5611458fbab40babdc066f28a3a309c456e9c1c` |
+| sdd-engineering | 1.1.2 | `sdd-engineering--v1.1.2` | `f1b2c26c43e282ce5a13b776a13a42de0fc4283f` |
 
 Add it in a project:
 

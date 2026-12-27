@@ -13,10 +13,10 @@
         "source": "git-subdir",
         "url": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace.git",
         "path": "plugins/engineering-paved-path",
-        "ref": "engineering-paved-path--v1.0.0",
-        "sha": "eb45020ae6c5e59c51776fb7ff3ca26b675713bc"
+        "ref": "engineering-paved-path--v1.0.1",
+        "sha": "f1b2c26c43e282ce5a13b776a13a42de0fc4283f"
       },
-      "description": "Shared technical skills for TypeScript teams — TypeScript, React, testing, Fastify, onion architecture, Drizzle, PostgreSQL, Zod, security and Mermaid — kept in one canonical copy that workflow and review plugins depend on. (stable: 1.0.0)",
+      "description": "Shared technical skills for TypeScript teams — TypeScript, React, testing, Fastify, onion architecture, Drizzle, PostgreSQL, Zod, security and Mermaid — kept in one canonical copy that workflow and review plugins depend on. (stable: 1.0.1)",
       "category": "engineering-practices",
       "tags": [
         "skills",
@@ -33,10 +33,10 @@
         "source": "git-subdir",
         "url": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace.git",
         "path": "plugins/research-tools",
-        "ref": "research-tools--v1.0.0",
-        "sha": "eb45020ae6c5e59c51776fb7ff3ca26b675713bc"
+        "ref": "research-tools--v1.0.2",
+        "sha": "f1b2c26c43e282ce5a13b776a13a42de0fc4283f"
       },
-      "description": "A read-only researcher agent that finds information in the current repository or on the public internet and answers in a strict, cited format — for engineers and for agents that need facts before they plan or write. (stable: 1.0.0)",
+      "description": "A read-only researcher agent that finds information in the current repository or on the public internet and answers in a strict, cited format — for engineers and for agents that need facts before they plan or write. (stable: 1.0.2)",
       "category": "research",
       "tags": [
         "agent",
@@ -50,10 +50,10 @@
         "source": "git-subdir",
         "url": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace.git",
         "path": "plugins/architecture-review",
-        "ref": "architecture-review--v1.0.0",
-        "sha": "eb45020ae6c5e59c51776fb7ff3ca26b675713bc"
+        "ref": "architecture-review--v1.0.1",
+        "sha": "d5611458fbab40babdc066f28a3a309c456e9c1c"
       },
-      "description": "A read-only architecture reviewer that audits a diff or a set of files against the current repository's own documented layering and boundary rules and returns severity-grouped findings with file:line evidence and a PASS/FAIL gate. (stable: 1.0.0)",
+      "description": "A read-only architecture reviewer that audits a diff or a set of files against the current repository's own documented layering and boundary rules and returns severity-grouped findings with file:line evidence and a PASS/FAIL gate. (stable: 1.0.1)",
       "category": "code-review",
       "tags": [
         "agent",
@@ -68,10 +68,10 @@
         "source": "git-subdir",
         "url": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace.git",
         "path": "plugins/sdd-engineering",
-        "ref": "sdd-engineering--v1.0.0",
-        "sha": "eb45020ae6c5e59c51776fb7ff3ca26b675713bc"
+        "ref": "sdd-engineering--v1.1.2",
+        "sha": "f1b2c26c43e282ce5a13b776a13a42de0fc4283f"
       },
-      "description": "Spec-driven development for engineering teams: turn a feature request into an EARS spec, a traced implementation plan, reviewed code and an acceptance-criteria verification matrix. (stable: 1.0.0)",
+      "description": "Spec-driven development for engineering teams: turn a feature request into an EARS spec, a traced implementation plan, reviewed code and an acceptance-criteria verification matrix. (stable: 1.1.2)",
       "category": "workflow",
       "tags": [
         "workflow",
