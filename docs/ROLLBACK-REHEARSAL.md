@@ -123,8 +123,9 @@ mapped to an acceptance criterion in a table a reviewer can check.
 
 ## Roll back to the stable channel
 
-The stable channel (`#stable`, marketplace `dev-digest-ai-marketplace-stable`) pins all four plugins to their 1.0.0
-tags and commit `eb45020`. `scripts/rollback.sh --scope project` printed and ran:
+At the time of this rehearsal the stable channel (`#stable`, marketplace `dev-digest-ai-marketplace-stable`) pinned
+all four plugins to their 1.0.0 tags and commit `eb45020`. Since the approval review it pins the approved versions
+([RELEASES.md](RELEASES.md#channels-latest-and-stable)). `scripts/rollback.sh --scope project` printed and ran:
 
 ```text
 $ claude plugin uninstall sdd-engineering@dev-digest-ai-marketplace --scope project --prune -y

@@ -106,6 +106,16 @@ Each entry becomes a `git-subdir` source with `ref: "<plugin>--v<version>"` and 
 moved or deleted tag cannot change what stable users install. Promote a version to stable only after it ran in the
 latest channel and its smoke eval passed in a consumer project.
 
+| Stable pins since | engineering-paved-path | research-tools | architecture-review | sdd-engineering | Evidence |
+|---|---|---|---|---|---|
+| 2026-12-27 (first release) | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | release evals, `eb45020` |
+| 2026-12-27 (approval review) | 1.0.1 | 1.0.2 | 1.0.1 | 1.1.2 | [approval review](reviews/2026-12-27-approval.md); consumer smoke on the installed copies 1.00 over 3 runs |
+
+The source of truth is `.claude-plugin/marketplace.json` on the `stable` branch. A security fix is promoted as soon as
+its smoke eval passes, because stable must not keep a version a review blocked. After such a promotion, stable and
+latest can be the same version. Until the next latest release, rolling back to stable then changes nothing for that
+plugin. To return to an older version, use its tag.
+
 ## Update: catalog, plugin, session
 
 These are three separate operations; doing only the first or second is a common mistake:
