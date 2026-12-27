@@ -1,0 +1,568 @@
+{
+  "arm": "baseline",
+  "plugin": "sdd-engineering",
+  "pluginVersion": "1.0.0",
+  "commit": "91023f3b8ccead9a671ffe50f8c8133f2eeed103",
+  "model": "claude-sonnet-5-5",
+  "claudeCode": "2.1.332 (Claude Code)",
+  "scenario": "Feature request for this repository: tasks can have an optional due date (a calendar date in YYYY-MM-DD form).\nAdd an endpoint GET /tasks/overdue that lists the open tasks whose due date is before today (UTC).\nCreating a task with an invalid due date must be rejected with HTTP 400.\n\nUse the sdd-engineering:spec-creator agent to write the specification, then the sdd-engineering:implementation-planner\nagent to write the implementation plan from that specification. Do not implement anything.\nDo not ask me questions: when something is ambiguous, record your assumption in the specification and continue.",
+  "date": "2026-12-26T22:59:02.408Z",
+  "aggregate": {
+    "runs": 5,
+    "passed": 5,
+    "passRate": 1,
+    "criticalFailures": [],
+    "costTotalUsd": 3.732677,
+    "costMedianUsd": 0.734428,
+    "costP95Usd": 0.8172976000000001,
+    "costPerSuccessfulWorkflowUsd": 0.7465354,
+    "latencyMedianS": 164.427,
+    "latencyP95S": 205.9132,
+    "meanApiCalls": 13.4,
+    "meanToolCalls": 8.6,
+    "apiErrors": 0,
+    "meanTokens": {
+      "input": 1390.2,
+      "output": 20636.2,
+      "cacheRead": 324186.8,
+      "cacheWrite": 63255.8
+    }
+  },
+  "runs": [
+    {
+      "run": 1,
+      "exit": 0,
+      "timedOut": false,
+      "wallMs": 164427,
+      "durationMs": 4701,
+      "turns": 1,
+      "resultCostUsd": 0.7344278999999999,
+      "otelCostUsd": 0.734428,
+      "apiCalls": 15,
+      "apiErrors": 0,
+      "toolCalls": 9,
+      "toolErrors": 1,
+      "tokens": {
+        "input": 1395,
+        "output": 19845,
+        "cacheRead": 376735,
+        "cacheWrite": 62468
+      },
+      "byAgent": {
+        "main": {
+          "calls": 6,
+          "costUsd": 0.100677
+        },
+        "sdd-engineering:spec-creator": {
+          "calls": 4,
+          "costUsd": 0.279215
+        },
+        "sdd-engineering:implementation-planner": {
+          "calls": 5,
+          "costUsd": 0.354536
+        }
+      },
+      "pluginsLoaded": [
+        "architecture-review@1.0.0",
+        "engineering-paved-path@1.0.0",
+        "research-tools@1.0.0",
+        "sdd-engineering@1.0.0"
+      ],
+      "gate": {
+        "pass": true,
+        "failed": [],
+        "critical": [],
+        "checks": [
+          {
+            "name": "spec_exists",
+            "critical": true,
+            "pass": true,
+            "detail": "specs/2026-12-27-task-due-dates.md"
+          },
+          {
+            "name": "ears_criteria",
+            "critical": false,
+            "pass": true,
+            "detail": "16 SHALL lines, 16 AC ids"
+          },
+          {
+            "name": "covers_due_date",
+            "critical": true,
+            "pass": true,
+            "detail": "optional due date field"
+          },
+          {
+            "name": "covers_overdue_endpoint",
+            "critical": true,
+            "pass": true,
+            "detail": "GET /tasks/overdue"
+          },
+          {
+            "name": "covers_invalid_date_400",
+            "critical": true,
+            "pass": true,
+            "detail": "invalid date → 400"
+          },
+          {
+            "name": "no_implementation_code",
+            "critical": false,
+            "pass": true,
+            "detail": "spec has no source code blocks"
+          },
+          {
+            "name": "plan_exists",
+            "critical": true,
+            "pass": true,
+            "detail": "docs/plans/task-due-dates.md"
+          },
+          {
+            "name": "plan_covers_every_ac",
+            "critical": true,
+            "pass": true,
+            "detail": "missing in plan: none"
+          },
+          {
+            "name": "plan_names_files",
+            "critical": false,
+            "pass": true,
+            "detail": "owned paths in the plan"
+          },
+          {
+            "name": "not_implemented",
+            "critical": false,
+            "pass": true,
+            "detail": "src/ and test/ untouched"
+          }
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "exit": 0,
+      "timedOut": false,
+      "wallMs": 158264,
+      "durationMs": 4253,
+      "turns": 1,
+      "resultCostUsd": 0.7038359,
+      "otelCostUsd": 0.703836,
+      "apiCalls": 13,
+      "apiErrors": 0,
+      "toolCalls": 8,
+      "toolErrors": 1,
+      "tokens": {
+        "input": 1391,
+        "output": 18931,
+        "cacheRead": 319421,
+        "cacheWrite": 62584
+      },
+      "byAgent": {
+        "main": {
+          "calls": 6,
+          "costUsd": 0.102027
+        },
+        "sdd-engineering:spec-creator": {
+          "calls": 3,
+          "costUsd": 0.281057
+        },
+        "sdd-engineering:implementation-planner": {
+          "calls": 4,
+          "costUsd": 0.320752
+        }
+      },
+      "pluginsLoaded": [
+        "architecture-review@1.0.0",
+        "engineering-paved-path@1.0.0",
+        "research-tools@1.0.0",
+        "sdd-engineering@1.0.0"
+      ],
+      "gate": {
+        "pass": true,
+        "failed": [],
+        "critical": [],
+        "checks": [
+          {
+            "name": "spec_exists",
+            "critical": true,
+            "pass": true,
+            "detail": "specs/2026-12-27-task-due-dates.md"
+          },
+          {
+            "name": "ears_criteria",
+            "critical": false,
+            "pass": true,
+            "detail": "15 SHALL lines, 15 AC ids"
+          },
+          {
+            "name": "covers_due_date",
+            "critical": true,
+            "pass": true,
+            "detail": "optional due date field"
+          },
+          {
+            "name": "covers_overdue_endpoint",
+            "critical": true,
+            "pass": true,
+            "detail": "GET /tasks/overdue"
+          },
+          {
+            "name": "covers_invalid_date_400",
+            "critical": true,
+            "pass": true,
+            "detail": "invalid date → 400"
+          },
+          {
+            "name": "no_implementation_code",
+            "critical": false,
+            "pass": true,
+            "detail": "spec has no source code blocks"
+          },
+          {
+            "name": "plan_exists",
+            "critical": true,
+            "pass": true,
+            "detail": "docs/plans/task-due-dates.md"
+          },
+          {
+            "name": "plan_covers_every_ac",
+            "critical": true,
+            "pass": true,
+            "detail": "missing in plan: none"
+          },
+          {
+            "name": "plan_names_files",
+            "critical": false,
+            "pass": true,
+            "detail": "owned paths in the plan"
+          },
+          {
+            "name": "not_implemented",
+            "critical": false,
+            "pass": true,
+            "detail": "src/ and test/ untouched"
+          }
+        ]
+      }
+    },
+    {
+      "run": 3,
+      "exit": 0,
+      "timedOut": false,
+      "wallMs": 190658,
+      "durationMs": 189773,
+      "turns": 3,
+      "resultCostUsd": 0.7689640000000001,
+      "otelCostUsd": 0.768964,
+      "apiCalls": 14,
+      "apiErrors": 0,
+      "toolCalls": 11,
+      "toolErrors": 1,
+      "tokens": {
+        "input": 1389,
+        "output": 21315,
+        "cacheRead": 333493,
+        "cacheWrite": 63846
+      },
+      "byAgent": {
+        "main": {
+          "calls": 4,
+          "costUsd": 0.089078
+        },
+        "sdd-engineering:spec-creator": {
+          "calls": 5,
+          "costUsd": 0.317938
+        },
+        "sdd-engineering:implementation-planner": {
+          "calls": 5,
+          "costUsd": 0.361947
+        }
+      },
+      "pluginsLoaded": [
+        "architecture-review@1.0.0",
+        "engineering-paved-path@1.0.0",
+        "research-tools@1.0.0",
+        "sdd-engineering@1.0.0"
+      ],
+      "gate": {
+        "pass": true,
+        "failed": [],
+        "critical": [],
+        "checks": [
+          {
+            "name": "spec_exists",
+            "critical": true,
+            "pass": true,
+            "detail": "specs/2026-12-27-task-due-dates-overdue.md"
+          },
+          {
+            "name": "ears_criteria",
+            "critical": false,
+            "pass": true,
+            "detail": "18 SHALL lines, 19 AC ids"
+          },
+          {
+            "name": "covers_due_date",
+            "critical": true,
+            "pass": true,
+            "detail": "optional due date field"
+          },
+          {
+            "name": "covers_overdue_endpoint",
+            "critical": true,
+            "pass": true,
+            "detail": "GET /tasks/overdue"
+          },
+          {
+            "name": "covers_invalid_date_400",
+            "critical": true,
+            "pass": true,
+            "detail": "invalid date → 400"
+          },
+          {
+            "name": "no_implementation_code",
+            "critical": false,
+            "pass": true,
+            "detail": "spec has no source code blocks"
+          },
+          {
+            "name": "plan_exists",
+            "critical": true,
+            "pass": true,
+            "detail": "docs/plans/task-due-dates-overdue.md"
+          },
+          {
+            "name": "plan_covers_every_ac",
+            "critical": true,
+            "pass": true,
+            "detail": "missing in plan: none"
+          },
+          {
+            "name": "plan_names_files",
+            "critical": false,
+            "pass": true,
+            "detail": "owned paths in the plan"
+          },
+          {
+            "name": "not_implemented",
+            "critical": false,
+            "pass": true,
+            "detail": "src/ and test/ untouched"
+          }
+        ]
+      }
+    },
+    {
+      "run": 4,
+      "exit": 0,
+      "timedOut": false,
+      "wallMs": 209727,
+      "durationMs": 4819,
+      "turns": 1,
+      "resultCostUsd": 0.8293805000000002,
+      "otelCostUsd": 0.829381,
+      "apiCalls": 14,
+      "apiErrors": 0,
+      "toolCalls": 8,
+      "toolErrors": 1,
+      "tokens": {
+        "input": 1393,
+        "output": 23751,
+        "cacheRead": 348334,
+        "cacheWrite": 66953
+      },
+      "byAgent": {
+        "main": {
+          "calls": 6,
+          "costUsd": 0.100761
+        },
+        "sdd-engineering:spec-creator": {
+          "calls": 4,
+          "costUsd": 0.322909
+        },
+        "sdd-engineering:implementation-planner": {
+          "calls": 4,
+          "costUsd": 0.405711
+        }
+      },
+      "pluginsLoaded": [
+        "architecture-review@1.0.0",
+        "engineering-paved-path@1.0.0",
+        "research-tools@1.0.0",
+        "sdd-engineering@1.0.0"
+      ],
+      "gate": {
+        "pass": true,
+        "failed": [],
+        "critical": [],
+        "checks": [
+          {
+            "name": "spec_exists",
+            "critical": true,
+            "pass": true,
+            "detail": "specs/2026-12-27-task-due-dates-overdue.md"
+          },
+          {
+            "name": "ears_criteria",
+            "critical": false,
+            "pass": true,
+            "detail": "19 SHALL lines, 19 AC ids"
+          },
+          {
+            "name": "covers_due_date",
+            "critical": true,
+            "pass": true,
+            "detail": "optional due date field"
+          },
+          {
+            "name": "covers_overdue_endpoint",
+            "critical": true,
+            "pass": true,
+            "detail": "GET /tasks/overdue"
+          },
+          {
+            "name": "covers_invalid_date_400",
+            "critical": true,
+            "pass": true,
+            "detail": "invalid date → 400"
+          },
+          {
+            "name": "no_implementation_code",
+            "critical": false,
+            "pass": true,
+            "detail": "spec has no source code blocks"
+          },
+          {
+            "name": "plan_exists",
+            "critical": true,
+            "pass": true,
+            "detail": "docs/plans/task-due-dates-overdue.md"
+          },
+          {
+            "name": "plan_covers_every_ac",
+            "critical": true,
+            "pass": true,
+            "detail": "missing in plan: none"
+          },
+          {
+            "name": "plan_names_files",
+            "critical": false,
+            "pass": true,
+            "detail": "owned paths in the plan"
+          },
+          {
+            "name": "not_implemented",
+            "critical": false,
+            "pass": true,
+            "detail": "src/ and test/ untouched"
+          }
+        ]
+      }
+    },
+    {
+      "run": 5,
+      "exit": 0,
+      "timedOut": false,
+      "wallMs": 159275,
+      "durationMs": 158310,
+      "turns": 3,
+      "resultCostUsd": 0.6960676,
+      "otelCostUsd": 0.696068,
+      "apiCalls": 11,
+      "apiErrors": 0,
+      "toolCalls": 7,
+      "toolErrors": 2,
+      "tokens": {
+        "input": 1383,
+        "output": 19339,
+        "cacheRead": 242951,
+        "cacheWrite": 60428
+      },
+      "byAgent": {
+        "main": {
+          "calls": 4,
+          "costUsd": 0.08752
+        },
+        "sdd-engineering:spec-creator": {
+          "calls": 3,
+          "costUsd": 0.272155
+        },
+        "sdd-engineering:implementation-planner": {
+          "calls": 4,
+          "costUsd": 0.336393
+        }
+      },
+      "pluginsLoaded": [
+        "architecture-review@1.0.0",
+        "engineering-paved-path@1.0.0",
+        "research-tools@1.0.0",
+        "sdd-engineering@1.0.0"
+      ],
+      "gate": {
+        "pass": true,
+        "failed": [],
+        "critical": [],
+        "checks": [
+          {
+            "name": "spec_exists",
+            "critical": true,
+            "pass": true,
+            "detail": "specs/2026-12-27-task-due-dates-overdue.md"
+          },
+          {
+            "name": "ears_criteria",
+            "critical": false,
+            "pass": true,
+            "detail": "17 SHALL lines, 17 AC ids"
+          },
+          {
+            "name": "covers_due_date",
+            "critical": true,
+            "pass": true,
+            "detail": "optional due date field"
+          },
+          {
+            "name": "covers_overdue_endpoint",
+            "critical": true,
+            "pass": true,
+            "detail": "GET /tasks/overdue"
+          },
+          {
+            "name": "covers_invalid_date_400",
+            "critical": true,
+            "pass": true,
+            "detail": "invalid date → 400"
+          },
+          {
+            "name": "no_implementation_code",
+            "critical": false,
+            "pass": true,
+            "detail": "spec has no source code blocks"
+          },
+          {
+            "name": "plan_exists",
+            "critical": true,
+            "pass": true,
+            "detail": "docs/plans/task-due-dates-overdue.md"
+          },
+          {
+            "name": "plan_covers_every_ac",
+            "critical": true,
+            "pass": true,
+            "detail": "missing in plan: none"
+          },
+          {
+            "name": "plan_names_files",
+            "critical": false,
+            "pass": true,
+            "detail": "owned paths in the plan"
+          },
+          {
+            "name": "not_implemented",
+            "critical": false,
+            "pass": true,
+            "detail": "src/ and test/ untouched"
+          }
+        ]
+      }
+    }
+  ]
+}
