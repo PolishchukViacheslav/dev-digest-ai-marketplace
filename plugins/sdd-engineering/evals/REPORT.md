@@ -1,35 +1,35 @@
 ---
 plugin: sdd-engineering
-version: 1.1.3
+version: 1.1.2
 date: 2026-12-27
 claude_code: 2.1.332
 cases: 6
-passed: 4
+passed: 6
 threshold: 0.8
 min_runs: 5
 partial: false
-cost_usd_estimate: 8.6657
+cost_usd_estimate: 10.0998
 ---
 
-# Eval report — sdd-engineering 1.1.3
+# Eval report — sdd-engineering 1.1.2
 
-4/6 cases passed on Claude Code 2.1.332 (2026-12-27): mean score
+6/6 cases passed on Claude Code 2.1.332 (2026-12-27): mean score
 ≥ 0.80 over at least 5 runs per case.
-Estimated cost of the run at list price: $8.6657; wall clock 410 s.
+Estimated cost of the run at list price: $10.0998; wall clock 475 s.
 
 | Case | Score (with plugin) | Δ vs no plugin | Runs | Run errors | Result |
 |---|---|---|---|---|---|
 | negative-unrelated | 1.00 | — | 5 | 0 | pass |
-| planner-reads-spec | 0.75 | — | 5 | 0 | **fail** |
+| planner-reads-spec | 1.00 | — | 5 | 0 | pass |
 | retro-only-on-request | 1.00 | — | 5 | 0 | pass |
 | spec-asks-when-ambiguous | 1.00 | — | 5 | 0 | pass |
-| spec-covers-every-requirement | 1.00 | — | 5 | 0 | pass |
-| spec-smoke | 0.50 | — | 5 | 0 | **fail** |
+| spec-covers-every-requirement | 0.87 | — | 5 | 0 | pass |
+| spec-smoke | 0.90 | — | 5 | 0 | pass |
 
 ### Graders that failed in some run
 
-- planner-reads-spec (0.75): planner-used ×2, tasks-cite-ac-ids ×2, coverage-includes-last-ac ×1
-- spec-smoke (0.50): ears-criteria-with-ids ×5, spec-creator-used ×5
+- spec-covers-every-requirement (0.87): covers-email-link ×1, covers-expiry-30-minutes ×1, covers-rate-limit-429 ×1, covers-single-use ×1
+- spec-smoke (0.90): ears-criteria-with-ids ×1, spec-creator-used ×1
 
 Command: `node scripts/run-evals.mjs sdd-engineering --runs 5 --threshold 0.8 --ablation none -j 5 --allow-tools Write`
 

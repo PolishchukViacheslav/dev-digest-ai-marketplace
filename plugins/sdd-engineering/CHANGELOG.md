@@ -4,22 +4,6 @@ All notable changes to the `sdd-engineering` plugin. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the plugin follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.1.3] - 2026-12-27
-
-### Changed
-
-- `metadata.status` is `experimental` until the second reviewer from another team signs the approval review
-  (`docs/reviews/2026-12-27-approval.md`), as `docs/SECURITY.md` requires before `approved`. Earlier releases were
-  listed as `approved` before that review existed. No change to prompts, tools or behaviour.
-- README: network access goes through `research-tools:researcher` (it said "none"); dependency tree names 1.1.3.
-- COMPATIBILITY: plugin evals on 2.1.332 load no dependencies for a path or an installed target; use `scripts/run-evals.mjs`.
-
-### Release status
-
-- Not tagged yet: the release eval passed 4 of 6 cases (`spec-smoke` 0.50, `planner-reads-spec` 0.75), and the
-  released 1.1.2 scores the same on `spec-smoke` in today's environment. See `docs/RELEASES.md` (stable channel) and
-  follow-up 12 in the approval review.
-
 ## [1.1.2] - 2026-12-27
 
 ### Security

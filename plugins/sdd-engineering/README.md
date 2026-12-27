@@ -33,7 +33,7 @@ No hooks and no MCP servers.
 ### Dependencies
 
 ```text
-sdd-engineering 1.1.3
+sdd-engineering 1.1.2
 ├── engineering-paved-path ^1.0.0   skills the planner and implementer load per task
 │                                   (typescript-expert, react-*, unit-testing, fastify-best-practices,
 │                                    onion-architecture, drizzle-orm-patterns, postgresql-table-design,
@@ -104,8 +104,7 @@ the most reliable way to make them found.
 - `git` in the repository (the verifier reads `git log` / `git diff`; `run-plan` checks `git status`).
 - `python3` (3.8+, standard library only) for `workflow-retro` in `deep` mode. Everything else works without
   it.
-- Network: none of its own; spec-creator and implementation-planner delegate internet lookups to
-  `research-tools:researcher` (`WebSearch`, `WebFetch`). Secret slots: none.
+- Network: none. Secret slots: none.
 - Your repository's own toolchain for its tests; the plugin installs nothing.
 
 ## Installation
