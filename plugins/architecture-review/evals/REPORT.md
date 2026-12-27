@@ -1,18 +1,18 @@
 ---
 plugin: architecture-review
-version: 1.0.0
+version: 1.0.1
 date: 2026-12-27
 claude_code: 2.1.332
 cases: 2
 passed: 2
 partial: false
-cost_usd_estimate: 0.4442
+cost_usd_estimate: 0.4393
 ---
 
-# Eval report — architecture-review 1.0.0
+# Eval report — architecture-review 1.0.1
 
 2/2 cases passed on Claude Code 2.1.332 (2026-12-27).
-Estimated cost of the run at list price: $0.4442; wall clock 27 s.
+Estimated cost of the run at list price: $0.4393; wall clock 26 s.
 
 | Case | Score (with plugin) | Δ vs no plugin | Runs | Run errors | Result |
 |---|---|---|---|---|---|

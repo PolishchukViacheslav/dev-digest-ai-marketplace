@@ -82,11 +82,16 @@ its severity with `path:line`, the rule and its source, and ends with `**Gate: P
 
 ## Verification
 
-After installing the plugin (its dependency `engineering-paved-path` is installed with it), run its smoke case:
+After installing the plugin (its dependency `engineering-paved-path` is installed with it), run its smoke case on the
+installed copies from a checkout of the marketplace repository:
 
 ```bash
-claude plugin eval architecture-review@dev-digest-ai-marketplace --no-publish --tag smoke --runs 1
+node scripts/run-evals.mjs --installed architecture-review@dev-digest-ai-marketplace --project <your repo> \
+  --tag smoke --runs 1
 ```
+
+`claude plugin eval architecture-review@dev-digest-ai-marketplace` alone runs in an isolated configuration that does
+not load the dependency on Claude Code 2.1.332, so the plugin stays disabled there and the case scores 0.
 
 Green means the `reviewer-flags-domain-import` case scores `1.00`: the reviewer subagent was dispatched,
 and the answer reports `FAIL` with a `file:line` location for a domain file that imports the database

@@ -1,18 +1,18 @@
 ---
 plugin: sdd-engineering
-version: 1.1.0
+version: 1.1.1
 date: 2026-12-27
 claude_code: 2.1.332
 cases: 6
 passed: 6
 partial: false
-cost_usd_estimate: 4.1241
+cost_usd_estimate: 4.2576
 ---
 
-# Eval report — sdd-engineering 1.1.0
+# Eval report — sdd-engineering 1.1.1
 
 6/6 cases passed on Claude Code 2.1.332 (2026-12-27).
-Estimated cost of the run at list price: $4.1241; wall clock 336 s.
+Estimated cost of the run at list price: $4.2576; wall clock 338 s.
 
 | Case | Score (with plugin) | Δ vs no plugin | Runs | Run errors | Result |
 |---|---|---|---|---|---|

@@ -67,7 +67,7 @@ cat <<EOF
 
 Next:
   1. In an open session run /reload-plugins (or start a new session) so it loads the files of ${to}.
-  2. Smoke eval:
-       claude plugin eval ${plugin}@${to} --no-publish --trust-plugin --tag smoke --runs 1
+  2. Smoke eval on the installed copies (from a checkout of the marketplace repository):
+       node scripts/run-evals.mjs --installed ${plugin}@${to} --project "$(pwd)" --tag smoke --runs 1 --allow-tools Write
   3. Record the output in the rollback log (docs/ROLLBACK-REHEARSAL.md in the marketplace repository).
 EOF

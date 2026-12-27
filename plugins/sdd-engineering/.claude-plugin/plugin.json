@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "sdd-engineering",
   "displayName": "SDD Engineering",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Spec-driven development for engineering teams: turn a feature request into an EARS spec, a traced implementation plan, reviewed code and an acceptance-criteria verification matrix.",
   "author": {
     "name": "AI Engineering",
