@@ -70,6 +70,8 @@ Release dependencies before the plugins that need their new versions. For the fi
    runs `claude plugin tag --push`, which validates the plugin, checks that `plugin.json` and the marketplace entry
    agree, and creates the tag.
 5. Never move or delete a pushed release tag. Fix forward with a new patch version.
+6. The tag push rebuilds the catalog (`pages.yml` runs on `*--v*` tags), so **What's new** shows the tag and its SHA.
+   The repository's `github-pages` environment allows deployments from `main` and from tags matching `*--v*`.
 
 ## Channels: latest and stable
 
@@ -110,8 +112,9 @@ claude plugin update sdd-engineering@dev-digest-ai-marketplace --scope project
 
 Until step 3, an open session keeps the previous version's hooks, MCP servers and cache paths. Check the result with
 `claude plugin list --json` (versions; dependencies resolved from tags show a 12-character commit suffix such as
-`1.0.0-8713c5b11005`) and confirm the active version in a new session with telemetry (see
-[COST-BASELINE.md](COST-BASELINE.md#how-it-was-measured)), then run the smoke eval.
+`1.0.0-8713c5b11005`) and confirm the active version in a new session with telemetry
+(`claude_code.plugin_loaded` carries `plugin.version`; `scripts/otel-capture.mjs` receives it locally), then run the
+smoke eval on the installed copies with `node scripts/run-evals.mjs --installed <plugin>@<marketplace>`.
 
 ## Auto-update
 
@@ -145,8 +148,9 @@ scripts/rollback.sh --scope project          # in the consumer repository
 3. `claude plugin marketplace add PolishchukViacheslav/dev-digest-ai-marketplace#stable --scope project`
 4. `claude plugin install sdd-engineering@dev-digest-ai-marketplace-stable --scope project`
 5. `claude plugin list --json` — must show `sdd-engineering` at the stable version with no dependency errors
-6. `/reload-plugins` or a new session, then the smoke eval:
-   `claude plugin eval sdd-engineering@dev-digest-ai-marketplace-stable --no-publish --tag smoke --runs 1`
+6. `/reload-plugins` or a new session, then the smoke eval on the installed copies (from a checkout of this
+   repository; `claude plugin eval <plugin>@<marketplace>` alone does not load the dependencies on Claude Code 2.1.332):
+   `node scripts/run-evals.mjs --installed sdd-engineering@dev-digest-ai-marketplace-stable --project <consumer dir> --tag smoke --runs 1 --allow-tools Write`
 
 Plugin data: these plugins keep no state in the plugin directory (`claude plugin list --json --data-size` shows the
 data directory size before and after); specs, plans and retro ledgers live in the consumer repository and are not

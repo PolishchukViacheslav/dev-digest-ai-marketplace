@@ -29,10 +29,13 @@ Then run `/reload-plugins` in an open session (or start a new one). `--scope pro
 
 Inside a session the same works through `/plugin marketplace add …` and `/plugin install sdd-engineering@dev-digest-ai-marketplace`.
 
-Check that it works:
+Check that it works — from a checkout of this repository, evaluate the copies your project installed (plugin and
+dependencies, straight from the plugin cache; `claude plugin eval <plugin>@<marketplace>` alone does not load a
+plugin's dependencies on Claude Code 2.1.332):
 
 ```bash
-claude plugin eval sdd-engineering@dev-digest-ai-marketplace --no-publish --tag smoke --runs 1
+node scripts/run-evals.mjs --installed sdd-engineering@dev-digest-ai-marketplace --project <your repo> \
+  --tag smoke --runs 1 --allow-tools Write
 ```
 
 ## Update and roll back
