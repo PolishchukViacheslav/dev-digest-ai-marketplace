@@ -32,6 +32,10 @@ No skills, hooks or MCP servers.
 - Tools: `Read`, `Glob`, `Grep`, `Bash` (read-only commands listed in the agent: `git log`, `git show`,
   `git blame`, `git diff`, `git ls-files`, `git grep`, `ls`, `wc`, `file`, `head`, `tail`,
   `<tool> --version`), `WebSearch`, `WebFetch`. Your permission settings still apply to each call.
+- **The read-only limits are instructions, not a sandbox.** The agent has no `Edit` or `Write` tool, but its
+  `Bash`, `WebSearch` and `WebFetch` tools are not restricted by the plugin: the command list above and "only
+  when the question needs the internet" are enforced by the agent's prompt. For a hard limit, add rules to your
+  settings, for example `"deny": ["Bash(curl:*)", "Bash(rm:*)"]` and `"allow": ["Bash(git log:*)", "Bash(git show:*)"]`.
 
 ## Installation
 
@@ -86,7 +90,7 @@ dependencies are missing stays disabled):
 
 ```bash
 node scripts/run-evals.mjs research-tools --runs 1 --ablation none --tag smoke
-node scripts/run-evals.mjs research-tools --runs 3 --report   # before a release; writes evals/REPORT.md
+node scripts/run-evals.mjs research-tools --runs 5 --threshold 0.8 --report   # before a release; writes evals/REPORT.md
 ```
 
 ## Support

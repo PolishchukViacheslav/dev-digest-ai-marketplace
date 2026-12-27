@@ -106,16 +106,19 @@ export function firstParagraph(markdown) {
   return paragraph.length ? stripInline(paragraph.join(' ')) : null;
 }
 
-/** Inline markdown reduced to plain text. */
+/** Inline markdown reduced to plain text. Code spans are kept verbatim (placeholders such as
+ *  `<plugin>@<marketplace>` are text, not HTML); only HTML tags outside code spans are dropped. */
 export function stripInline(text) {
-  return String(text)
+  const spans = [];
+  const protectedText = String(text).replace(/`([^`]+)`/g, (_, code) => `\u0000${spans.push(code) - 1}\u0000`);
+  return protectedText
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]+)\]\[[^\]]*\]/g, '$1')
-    .replace(/<[^>]+>/g, '')
+    .replace(/<\/?[a-zA-Z][\w-]*(?:\s[^<>]*)?\/?>/g, '')
     .replace(/(\*\*|__)(.+?)\1/g, '$2')
     .replace(/(^|[^\w*])([*_])([^*_\n]+)\2(?=[^\w*]|$)/g, '$1$3')
-    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\u0000(\d+)\u0000/g, (_, i) => spans[Number(i)])
     .replace(/\s+/g, ' ')
     .trim();
 }

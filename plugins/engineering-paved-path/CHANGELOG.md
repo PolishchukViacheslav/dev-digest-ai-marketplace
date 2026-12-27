@@ -4,6 +4,16 @@ All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the plugin uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-27
+
+### Security
+
+- `drizzle-orm-patterns` no longer declares `allowed-tools: Read, Write, Edit, Bash, Grep, Glob`; edits and shell
+  commands while it is active go through the normal permission prompts.
+- `typescript-expert` examples use `npx --no-install`, so a missing tool fails instead of downloading a package.
+- Removed the unused upstream helper `typescript-expert/scripts/ts_diagnostic.py`.
+- `metadata.permissions` describes the new behaviour.
+
 ## [1.0.0] - 2026-12-27
 
 ### Added

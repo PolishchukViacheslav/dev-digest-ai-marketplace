@@ -49,3 +49,4 @@ resolves only from 2.1.110. On older versions install `engineering-paved-path`, 
 | Version | Date | Notes |
 |---|---|---|
 | 1.0.0 | 2026-12-27 | First release. Roll back by pinning the tag `sdd-engineering--v1.0.0`. |
+| 1.1.2 | 2026-12-27 | Requirement coverage rule (1.1.0), dependency-loading eval instructions (1.1.1), narrowed `workflow-retro` tools and honest permissions metadata (1.1.2). Current. |

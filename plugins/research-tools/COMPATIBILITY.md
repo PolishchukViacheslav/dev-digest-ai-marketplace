@@ -27,3 +27,5 @@ manifest states the same range in `engines.claude-code`.
 | Version | Date | Notes |
 |---|---|---|
 | 1.0.0 | 2026-12-27 | First release. Roll back to this version if a later release misbehaves. |
+| 1.0.1 | 2026-12-27 | Report footer with the release. |
+| 1.0.2 | 2026-12-27 | Permissions metadata states that the limits are prompt-enforced. Current. |

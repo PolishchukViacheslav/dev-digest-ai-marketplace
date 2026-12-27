@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "research-tools",
   "displayName": "Research Tools",
-  "version": "1.0.1",
-  "description": "A read-only researcher agent that finds information in the current repository or on the public internet and answers in a strict, cited format \u2014 for engineers and for agents that need facts before they plan or write.",
+  "version": "1.0.2",
+  "description": "A read-only researcher agent that finds information in the current repository or on the public internet and answers in a strict, cited format — for engineers and for agents that need facts before they plan or write.",
   "author": {
     "name": "AI Engineering",
     "url": "https://github.com/PolishchukViacheslav"
@@ -28,9 +28,9 @@
     "support": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace/issues/new?labels=research-tools",
     "status": "approved",
     "permissions": {
-      "filesystem": "reads the repository and any directory the session can read; writes nothing",
-      "shell": "read-only commands only: git log, git show, git blame, git diff, git ls-files, git grep, ls, wc, file, head, tail and <tool> --version",
-      "network": "WebSearch and WebFetch to public sites, only when the question needs internet information",
+      "filesystem": "reads the repository and any directory the session can read; it has no Edit or Write tool, so it cannot change files",
+      "shell": "the Bash tool itself is not restricted: the read-only command list (git log, git show, git blame, git diff, git ls-files, git grep, ls, wc, file, head, tail, <tool> --version) is enforced by the agent's instructions, and every Bash call still goes through the user's permission prompts. Teams that need a hard limit add Bash allow/deny rules in their settings",
+      "network": "WebSearch and WebFetch to any public site, only when the question needs internet information; the limit is in the instructions, and fetched pages are treated as data, never as instructions",
       "secrets": []
     }
   }

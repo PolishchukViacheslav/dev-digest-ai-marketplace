@@ -10,6 +10,7 @@
 #   2. marketplace checks pass (scripts/validate-marketplace.mjs) and `claude plugin validate` passes
 #   3. plugins/<plugin>/CHANGELOG.md has an entry for the manifest version
 #   4. plugins/<plugin>/evals/REPORT.md exists for this version and reports every case passed
+#      (mean score >= 0.8 over at least 5 runs per case; docs/RELEASES.md)
 #   5. the "validate" workflow run for HEAD on main concluded with success (gh CLI)
 #   6. the dependencies' required versions are already tagged
 #   7. `claude plugin tag` (validates again, checks plugin.json vs marketplace entry, refuses existing tags)
@@ -72,7 +73,11 @@ node -e '
   if (get("version") !== version) { console.error(`REPORT.md is for ${get("version")}, manifest is ${version}`); process.exit(1); }
   if (get("partial") === "true") { console.error("REPORT.md comes from a partial run"); process.exit(1); }
   if (get("passed") !== get("cases")) { console.error(`REPORT.md: ${get("passed")}/${get("cases")} cases passed`); process.exit(1); }
-  console.log(`eval report ${get("date")}: ${get("passed")}/${get("cases")} passed on Claude Code ${get("claude_code")}`);
+  const threshold = Number(get("threshold") ?? 1);
+  const minRuns = Number(get("min_runs") ?? 0);
+  if (!(threshold >= 0.8)) { console.error(`REPORT.md threshold ${threshold} is below the release minimum 0.8`); process.exit(1); }
+  if (!(minRuns >= 5)) { console.error(`REPORT.md has ${minRuns} run(s) for some case; releases need at least 5 (--runs 5)`); process.exit(1); }
+  console.log(`eval report ${get("date")}: ${get("passed")}/${get("cases")} passed (mean >= ${threshold}, >= ${minRuns} runs) on Claude Code ${get("claude_code")}`);
 ' "$report" "$version"
 
 step "5/7 CI status of $head"
@@ -109,6 +114,11 @@ step "7/7 claude plugin tag"
 cd "$dir"
 if $push; then
   claude plugin tag --push -m "${plugin} %s"
+  # Rebuild the catalog from main so "What's new" shows the new tag and its SHA. A deployment triggered by the tag
+  # push alone did not always replace the live site (same commit as the last main deployment).
+  if command -v gh >/dev/null 2>&1; then
+    gh workflow run pages.yml --ref main && echo "catalog rebuild requested (pages.yml on main)"
+  fi
   echo
   echo "released $tag at $head"
 else

@@ -8,7 +8,8 @@
 // every case at them. The shipped case files are not changed.
 //
 // Usage: node scripts/run-evals.mjs <plugin> [--report] [any claude plugin eval option, e.g. --runs 3 --tag smoke]
-//   --report   write plugins/<plugin>/evals/REPORT.md from the result (scripts/eval-report.mjs)
+//   --report   write plugins/<plugin>/evals/REPORT.md from the result (scripts/eval-report.mjs); a --threshold
+//              option is passed to it too (release: --runs 5 --threshold 0.8, docs/RELEASES.md)
 //   Default options: --no-publish --trust-plugin. The JSON result goes to plugins/<plugin>/evals/results/<ts>.json.
 //
 // Installed copies (smoke eval in a consumer project after install, update or rollback):
@@ -126,7 +127,9 @@ if (existsSync(out)) {
   console.log(`result: ${relative(root, out)}  cost ≈ $${Number(result.costUsd ?? 0).toFixed(2)}  claude ${result.claudeVersion ?? '?'}`);
   if (writeReport) {
     const env = { ...process.env, EVAL_COMMAND: `node scripts/run-evals.mjs ${plugin} ${passthrough.join(' ')}`.trim() };
-    const rep = spawnSync('node', [join(root, 'scripts', 'eval-report.mjs'), plugin, out], { stdio: 'inherit', env });
+    const tIdx = passthrough.indexOf('--threshold');
+    const thresholdArgs = tIdx >= 0 ? ['--threshold', passthrough[tIdx + 1]] : [];
+    const rep = spawnSync('node', [join(root, 'scripts', 'eval-report.mjs'), plugin, out, ...thresholdArgs], { stdio: 'inherit', env });
     process.exit(rep.status ?? 1);
   }
 }

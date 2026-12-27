@@ -20,7 +20,8 @@ and `description`.
 ### typescript-expert
 
 - Upstream repository: https://github.com/sickn33/antigravity-awesome-skills
-- Path: `skills/typescript-expert/SKILL.md` (with the `references/` and `scripts/` folders next to it)
+- Path: `skills/typescript-expert/SKILL.md` (with the `references/` folder next to it; the upstream `scripts/`
+  folder is not shipped)
 - skills-lock `computedHash`: `525e74a7220ed67832001ca89b46deae8f2bab1abc9d25c56c8716d6550c795f`
 - Licence: MIT — Copyright (c) 2026 Antigravity User
 - Origin: the upstream repository now credits this skill as adapted from
@@ -28,6 +29,8 @@ and `description`.
   VUDOVN. Both licence texts are reproduced below.
 - Changes: added a When to use section; frontmatter reduced to `name` and `description` (removed `category`,
   `risk`, `source`, `date_added`). The copy is the locked version; upstream has changed since.
+- Changes in 1.0.1 (security review): every `npx <tool>` example became `npx --no-install <tool>` so it never
+  downloads a package; the unused helper `scripts/ts_diagnostic.py` was removed.
 
 ### drizzle-orm-patterns
 
@@ -35,7 +38,8 @@ and `description`.
 - Path: `plugins/developer-kit-typescript/skills/drizzle-orm-patterns/SKILL.md` (with `references/`)
 - skills-lock `computedHash`: `d63e6d73a9f579b505a5694af2f3b3200c2b5eeea147e88b9b6d1e5fce23bcbb`
 - Licence: MIT — Copyright (c) 2025 Giuseppe Trisciuoglio
-- Changes: added a When to use section. The upstream `allowed-tools` frontmatter is kept.
+- Changes: added a When to use section. In 1.0.1 the upstream `allowed-tools: Read, Write, Edit, Bash, Grep, Glob`
+  frontmatter was removed (security review): a reference skill must not pre-approve edits and shell commands.
 
 ### fastify-best-practices
 

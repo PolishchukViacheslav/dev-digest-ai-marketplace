@@ -53,8 +53,17 @@ Release dependencies before the plugins that need their new versions. For the fi
 2. Run the evals locally (they call the model with your Claude Code login, so they are not part of CI):
 
    ```bash
-   node scripts/run-evals.mjs <name> --runs 3 --report    # loads the dependencies, writes evals/REPORT.md
+   node scripts/run-evals.mjs <name> --runs 5 --threshold 0.8 --report   # loads the dependencies, writes evals/REPORT.md
    ```
+
+   **Release gate.** A case passes when its mean score over at least 5 runs is 0.8 or more; `release.sh` refuses a
+   report with fewer runs or a lower threshold. Model behaviour varies between runs, so a gate of 1.00 over two or
+   three runs fails good releases at random: on 2026-12-27 the released `sdd-engineering` 1.1.1 itself scored 0.90 on
+   `spec-smoke` and 0.87 on `spec-covers-every-requirement` over 5 runs
+   ([approval review](reviews/2026-12-27-approval.md#release-evals-of-the-approved-versions)). The report lists every
+   grader that failed in any run. In the pull request, explain each case below 1.00. If the release changed that
+   behaviour, also run the previous release on the same case with the same number of runs and show that the new one
+   is not worse.
 
    Commit `evals/REPORT.md` in the same pull request.
 3. Merge. Wait for `validate.yml` to pass on the merge commit on `main`.
@@ -70,8 +79,10 @@ Release dependencies before the plugins that need their new versions. For the fi
    runs `claude plugin tag --push`, which validates the plugin, checks that `plugin.json` and the marketplace entry
    agree, and creates the tag.
 5. Never move or delete a pushed release tag. Fix forward with a new patch version.
-6. The tag push rebuilds the catalog (`pages.yml` runs on `*--v*` tags), so **What's new** shows the tag and its SHA.
-   The repository's `github-pages` environment allows deployments from `main` and from tags matching `*--v*`.
+6. `release.sh` then requests a catalog rebuild from `main` (`gh workflow run pages.yml --ref main`), so
+   **What's new** shows the tag and its SHA. `pages.yml` also runs on `*--v*` tag pushes, and the `github-pages`
+   environment accepts them, but a tag deployment of the same commit as the last `main` deployment did not always
+   replace the live site — the explicit rebuild is what makes the feed current.
 
 ## Channels: latest and stable
 

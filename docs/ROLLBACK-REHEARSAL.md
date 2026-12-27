@@ -2,8 +2,9 @@
 
 A recorded run of the whole consumer lifecycle in another existing repository —
 [`PolishchukViacheslav/finance-dashboard`](https://github.com/PolishchukViacheslav/finance-dashboard) (TanStack Start,
-React 19, Vite, Biome; its own `CLAUDE.md`, lint and build commands, no test runner, no components of this
-marketplace) — on 2026-12-27 with Claude Code 2.1.332. Every command below is the documented CLI; outputs are
+React 19, Vite, Biome; lint and build commands, no test runner, no components of this marketplace; a short
+`CLAUDE.md` with its conventions was added as the first commit of the same pull request, before any plugin was
+installed) — on 2026-12-27 with Claude Code 2.1.332. Every command below is the documented CLI; outputs are
 quoted from the run (local paths shortened to `~`). The consumer-side changes are in finance-dashboard's pull
 request [finance-dashboard#1](https://github.com/PolishchukViacheslav/finance-dashboard/pull/1).
 
@@ -53,12 +54,12 @@ release tags (the `-eb45020ae6c5` suffix is the tagged commit). The command wrot
 
 New headless sessions in the consumer repository (`claude -p`, Sonnet 5.5):
 
-| Session | What ran | Plugins loaded (telemetry) | Components seen in telemetry | Cost (estimate) |
+| Session | What ran | Plugins loaded (telemetry) | Components seen in telemetry | Cost (`total_cost_usd` of the session result) |
 |---|---|---|---|---|
-| A | request → spec (owner approved) | all four at 1.0.0 | `sdd-engineering:spec-creator`, `research-tools:researcher` (delegated discovery), `sdd-engineering:implementation-planner` | $3.67 |
+| A | request → spec (owner approved) | all four at 1.0.0 | `sdd-engineering:spec-creator`, `research-tools:researcher` (delegated discovery), `sdd-engineering:implementation-planner` | $3.72 |
 | A2 | spec → plan (single-agent) | all four at 1.0.0 | `sdd-engineering:implementation-planner`, `research-tools:researcher`; `engineering-paved-path:*` skills loaded by namespace | $2.40 |
 | B | `/sdd-engineering:run-plan docs/plans/products-search.md --single` | all four at 1.0.0 | `sdd-engineering:implementer` ×4, `architecture-review:architecture-reviewer`, `sdd-engineering:plan-verifier`, skill `sdd-engineering:run-plan` | $1.28 |
-| C | `/sdd-engineering:workflow-retro …` (manual) | all four at 1.0.0 | skill `sdd-engineering:workflow-retro` | $0.09 |
+| C | `/sdd-engineering:workflow-retro …` (manual) | all four at 1.0.0 | skill `sdd-engineering:workflow-retro` | $0.26 |
 
 Results in the consumer repository:
 
@@ -67,6 +68,11 @@ Results in the consumer repository:
   not overridden.
 - run-plan: 4/4 tasks, `npm run build` and `npm run lint` green after every wave, `UNVERIFIED: no test command found`
   reported honestly for unit tests, architecture gate **PASS** (0 findings), plan-verifier matrix saved next to the plan.
+- plan-verifier verdict (re-run in a separate session): **INCOMPLETE — 10 verified, 0 failed, 13 cannot-verify**; the
+  13 rows need a browser or a screen reader, which a headless session does not have. The browser rows were then run
+  in headless Chrome (input events, every network request, 320 px and 1280 px): **22 verified, 0 failed, 1
+  cannot-verify** (PS-AC20, P2, spoken output with a screen reader). Both results are in finance-dashboard's
+  `docs/plans/products-search.verify.md`.
 - workflow-retro wrote `docs/retros/ledger.md`, reading the session journals with the plugin's bundled
   `scripts/analyze_journals.py` through `${CLAUDE_SKILL_DIR}` — the supporting script works from the plugin cache.
 
@@ -109,7 +115,11 @@ installed copies: sdd-engineering (1.1.0), engineering-paved-path (1.0.0), resea
 spec-covers-every-requirement        score 1.00  Δ +1.00
 ```
 
-Without the plugin the case scores 0 (Δ +1.00): the coverage rule is what the update delivered.
+Δ compares with **no plugin**, not with the previous release. The comparison with 1.0.0 is a separate run of the same
+case on a copy of the 1.0.0 plugins (dependencies loaded the same way, 2 runs): **0.17** — the spec-creator ran, but
+1.0.0 writes no `Requirement coverage` table, so the four coverage graders (which read the table's rows) and the
+table grader fail. 1.1.0 scores 1.00 on both runs. The update changes exactly this: every mandatory requirement is
+mapped to an acceptance criterion in a table a reviewer can check.
 
 ## Roll back to the stable channel
 

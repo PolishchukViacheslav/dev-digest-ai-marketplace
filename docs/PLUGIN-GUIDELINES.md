@@ -200,7 +200,7 @@ least **(checked)**:
 Run before every release, from the repository root:
 
 ```bash
-node scripts/run-evals.mjs <plugin> --runs 3 --report     # add --allow-tools Write for cases that write files
+node scripts/run-evals.mjs <plugin> --runs 5 --threshold 0.8 --report   # release gate; add --allow-tools Write for cases that write files
 ```
 
 `claude plugin eval <path>` on its own loads only the plugin under test; a plugin whose dependencies are missing is

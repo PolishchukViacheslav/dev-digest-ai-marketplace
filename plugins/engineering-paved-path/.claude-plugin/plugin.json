@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "engineering-paved-path",
   "displayName": "Engineering Paved Path",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Shared technical skills for TypeScript teams — TypeScript, React, testing, Fastify, onion architecture, Drizzle, PostgreSQL, Zod, security and Mermaid — kept in one canonical copy that workflow and review plugins depend on.",
   "author": { "name": "AI Engineering", "url": "https://github.com/PolishchukViacheslav" },
   "homepage": "https://polishchukviacheslav.github.io/dev-digest-ai-marketplace/#/plugin/engineering-paved-path",
@@ -16,8 +16,8 @@
     "support": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace/issues/new?labels=engineering-paved-path",
     "status": "approved",
     "permissions": {
-      "filesystem": "instructions only; while a skill is active Claude reads the repository and edits the files the user's request covers. drizzle-orm-patterns declares allowed-tools (Read, Write, Edit, Bash, Grep, Glob), so those tools run without a prompt while that skill is active",
-      "shell": "none of its own; skills suggest the repository's own typecheck, test and lint commands. typescript-expert ships an upstream helper script (scripts/ts_diagnostic.py) that its SKILL.md never invokes",
+      "filesystem": "instructions only; no skill declares allowed-tools, so reads and edits follow the user's permission settings and cover only the files the request names",
+      "shell": "none of its own; skills suggest the repository's own typecheck, test and lint commands, and typescript-expert examples use npx --no-install (no package downloads); every command goes through the user's permission prompts",
       "network": "none",
       "secrets": []
     }

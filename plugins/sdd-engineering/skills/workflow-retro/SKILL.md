@@ -3,7 +3,7 @@ name: workflow-retro
 description: Manual retrospective of a finished multi-agent run (run-plan, the spec-creator → implementation-planner → implementer → reviewer chain, or any batch of subagents). Measures tokens (input, output, cache read, cache write), tool calls by tool, durations, subagent count, launch order and parallelism, and cost when a price table is given; then reports what was hard or easy for each agent, duplicated context and misses, with concrete proposals, and appends one row to the retro ledger (docs/retros/ledger.md by default). Runs only when the user explicitly asks for it by typing /sdd-engineering:workflow-retro [deep] [session:<id>] [label:<text>] [prices:<file>] [ledger:<path>] [no-ledger]. Never triggered automatically.
 argument-hint: "[deep] [session:<uuid>] [label:<text>] [prices:<file>] [ledger:<path>] [no-ledger]"
 disable-model-invocation: true
-allowed-tools: Read, Grep, Glob, Edit(docs/retros/ledger.md), Write(docs/retros/ledger.md), Bash(python3 *analyze_journals.py*)
+allowed-tools: Read, Grep, Glob, Edit(docs/retros/ledger.md), Write(docs/retros/ledger.md)
 ---
 
 # Workflow retro
@@ -49,6 +49,8 @@ triggered any other way, stop and tell the user.
      spawned by subagents are invisible. Without `deep`, label every token number "context size, not spend".
    - **Deep.** Run
      `python3 "${CLAUDE_SKILL_DIR}/scripts/analyze_journals.py" --json [--session <id>] [--prices <file>]`.
+     The skill does not pre-approve this command, so the user sees a permission prompt; run exactly this
+     command line and nothing else through Bash.
      It reads the Claude Code session journals (`~/.claude/projects/<project>/`, or
      `$CLAUDE_CONFIG_DIR/projects/<project>/`) and returns per-agent model, turns, tool calls by name, tool
      errors, input, output, cache-read and cache-write tokens, first and last timestamp, duration, the

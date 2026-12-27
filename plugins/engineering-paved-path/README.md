@@ -55,10 +55,10 @@ in-house harness. Sources, lock hashes, licences and the edits made are listed i
 - Claude Code **2.1.110 or later** (see [COMPATIBILITY.md](COMPATIBILITY.md)).
 - No external tools, network access or secrets. Skills point to the repository's own typecheck, test and
   lint commands when they need to verify something.
-- `typescript-expert` ships its upstream helper `scripts/ts_diagnostic.py` (needs `python3`); its SKILL.md
-  does not invoke it.
-- `drizzle-orm-patterns` declares `allowed-tools: Read, Write, Edit, Bash, Grep, Glob` upstream: while that
-  skill is active, those tools run without a permission prompt.
+- No skill pre-approves tools (no `allowed-tools`), so every edit and shell command goes through the user's
+  normal permission prompts.
+- Shell examples in `typescript-expert` run tools already installed in the repository (`npx --no-install`);
+  they never download a package.
 
 ## Installation
 
@@ -112,7 +112,7 @@ dependencies are missing stays disabled):
 
 ```bash
 node scripts/run-evals.mjs engineering-paved-path --runs 1 --ablation none --tag smoke
-node scripts/run-evals.mjs engineering-paved-path --runs 3 --report   # before a release; writes evals/REPORT.md
+node scripts/run-evals.mjs engineering-paved-path --runs 5 --threshold 0.8 --report   # before a release; writes evals/REPORT.md
 ```
 
 ## Support
