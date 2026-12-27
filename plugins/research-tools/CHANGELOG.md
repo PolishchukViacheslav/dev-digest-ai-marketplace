@@ -4,6 +4,13 @@ All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the plugin uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-27
+
+### Fixed
+
+- Researcher reports did not say which release produced them; every report now ends with the footer
+  `— research-tools:researcher · research-tools 1.0.1`. No change to inputs, tools or the report template.
+
 ## [1.0.0] - 2026-12-27
 
 ### Added

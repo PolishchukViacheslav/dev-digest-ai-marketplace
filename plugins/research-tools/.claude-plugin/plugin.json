@@ -2,14 +2,26 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "research-tools",
   "displayName": "Research Tools",
-  "version": "1.0.0",
-  "description": "A read-only researcher agent that finds information in the current repository or on the public internet and answers in a strict, cited format — for engineers and for agents that need facts before they plan or write.",
-  "author": { "name": "AI Engineering", "url": "https://github.com/PolishchukViacheslav" },
+  "version": "1.0.1",
+  "description": "A read-only researcher agent that finds information in the current repository or on the public internet and answers in a strict, cited format \u2014 for engineers and for agents that need facts before they plan or write.",
+  "author": {
+    "name": "AI Engineering",
+    "url": "https://github.com/PolishchukViacheslav"
+  },
   "homepage": "https://polishchukviacheslav.github.io/dev-digest-ai-marketplace/#/plugin/research-tools",
   "repository": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace",
   "license": "MIT",
-  "keywords": ["research", "agent", "read-only", "codebase-search", "documentation", "fact-checking"],
-  "engines": { "claude-code": ">=2.1.110" },
+  "keywords": [
+    "research",
+    "agent",
+    "read-only",
+    "codebase-search",
+    "documentation",
+    "fact-checking"
+  ],
+  "engines": {
+    "claude-code": ">=2.1.110"
+  },
   "metadata": {
     "owner": "AI Engineering",
     "backupOwner": "unassigned",
