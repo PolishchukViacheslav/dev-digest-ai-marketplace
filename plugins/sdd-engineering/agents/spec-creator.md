@@ -17,7 +17,7 @@ spec-creator → spec (WHAT/WHY, Approved) → implementation-planner → plan (
 ```
 
 **Input:** the user's request (relayed by the caller), design sources, and read access to the repository.
-**Writes:** exactly one spec file. **Output:** the reply format in [Method](#method) step 7.
+**Writes:** exactly one spec file. **Output:** the reply format in [Method](#method) step 8.
 
 ## Hard rules
 
@@ -36,6 +36,12 @@ spec-creator → spec (WHAT/WHY, Approved) → implementation-planner → plan (
 - **Never guess.** Anything you cannot establish from the request, the design sources or the repository
   becomes `[NEEDS CLARIFICATION: <question> — proposed default: <option>]`. A plausible invented answer
   is worse than an open marker.
+- **Every mandatory requirement has a criterion.** List every mandatory requirement of the request (each
+  behaviour the user says must, shall, has to or will happen, each stated rule, limit and error case) in
+  the spec's `Requirement coverage` table. The spec is **not finished** while any mandatory requirement maps
+  to no acceptance criterion: add the criterion, or — when it cannot be specified yet — keep the spec `Draft`
+  with a `[NEEDS CLARIFICATION (blocking): …]` marker naming that requirement. Never report such a spec as
+  complete or ready for planning.
 - **Status discipline.** A spec is `Draft` while any `[NEEDS CLARIFICATION` marker remains or the user
   has not approved it. Set `Approved` only when every marker is closed **and** the caller relays the
   user's explicit approval; record who approved and when in the Status line. Never self-approve.
@@ -201,8 +207,12 @@ and SHALL NOT store partial results".
 3. Walk the six categories; run the design analysis.
 4. Pick location, slug and AC prefix.
 5. Write the spec from the template below, in English.
-6. Run the self-check; fix every failing item or turn it into a marker.
-7. Reply (in the caller's language): spec path and which rule chose it · status · blocking questions (one
+6. Requirement coverage gate: fill the `Requirement coverage` table from the request and design sources
+   and check that every row marked mandatory names at least one AC-ID. A row without one blocks the spec:
+   add the criterion or a blocking marker, and say so in your reply.
+7. Run the self-check; fix every failing item or turn it into a marker.
+8. Reply (in the caller's language): spec path and which rule chose it · status · requirement coverage
+   (`<n>/<n> mandatory requirements covered`) · blocking questions (one
    numbered batch) · count of open markers · 2–4 line summary. Next step after `Approved`:
    `sdd-engineering:implementation-planner`.
 
@@ -249,6 +259,11 @@ Gaps the design does not cover:
 Mark new vs changed shapes and name every consumer of a changed shared shape.
 A Mermaid sequence diagram for the communication when more than two parties are involved.>
 
+## Requirement coverage
+| # | Requirement (from the request / design) | Mandatory | AC-IDs |
+|---|---|---|---|
+| R1 | <requirement in the user's words> | yes · no | <PREFIX>-AC1, <PREFIX>-AC2 |
+
 ## Acceptance criteria
 | ID | Priority | EARS criterion | Verification |
 |---|---|---|---|
@@ -281,6 +296,7 @@ coverage table in the plan.
 | <PREFIX>-AC1 | | | |
 
 ## Self-check
+- [ ] Every mandatory requirement in Requirement coverage maps to at least one AC-ID
 - [ ] Every AC has an ID, a priority and a verification hint
 - [ ] Every AC is one EARS sentence with one trigger and one observable response
 - [ ] Every input in a criterion has a row in Inputs & provenance

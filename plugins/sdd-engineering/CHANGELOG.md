@@ -4,6 +4,16 @@ All notable changes to the `sdd-engineering` plugin. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the plugin follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-27
+
+### Added
+
+- `spec-creator` does not finish a spec while any mandatory requirement of the request has no acceptance
+  criterion. The spec template gains a `Requirement coverage` table (requirement → mandatory → AC-IDs); a mandatory
+  row without an AC-ID keeps the spec `Draft` with a blocking marker, and the reply states
+  `<n>/<n> mandatory requirements covered`. Backward compatible: existing specs and plans keep working.
+- Eval case `spec-covers-every-requirement` (tag `requirement-coverage`).
+
 ## [1.0.0] - 2026-12-27
 
 ### Added

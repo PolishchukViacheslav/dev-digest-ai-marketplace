@@ -2,18 +2,40 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "sdd-engineering",
   "displayName": "SDD Engineering",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Spec-driven development for engineering teams: turn a feature request into an EARS spec, a traced implementation plan, reviewed code and an acceptance-criteria verification matrix.",
-  "author": { "name": "AI Engineering", "url": "https://github.com/PolishchukViacheslav" },
+  "author": {
+    "name": "AI Engineering",
+    "url": "https://github.com/PolishchukViacheslav"
+  },
   "homepage": "https://polishchukviacheslav.github.io/dev-digest-ai-marketplace/#/plugin/sdd-engineering",
   "repository": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace",
   "license": "MIT",
-  "keywords": ["sdd", "spec-driven-development", "specification", "ears", "planning", "verification", "workflow"],
-  "engines": { "claude-code": ">=2.1.110" },
+  "keywords": [
+    "sdd",
+    "spec-driven-development",
+    "specification",
+    "ears",
+    "planning",
+    "verification",
+    "workflow"
+  ],
+  "engines": {
+    "claude-code": ">=2.1.110"
+  },
   "dependencies": [
-    { "name": "engineering-paved-path", "version": "^1.0.0" },
-    { "name": "research-tools", "version": "^1.0.0" },
-    { "name": "architecture-review", "version": "^1.0.0" }
+    {
+      "name": "engineering-paved-path",
+      "version": "^1.0.0"
+    },
+    {
+      "name": "research-tools",
+      "version": "^1.0.0"
+    },
+    {
+      "name": "architecture-review",
+      "version": "^1.0.0"
+    }
   ],
   "metadata": {
     "owner": "AI Engineering",

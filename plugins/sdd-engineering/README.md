@@ -20,7 +20,7 @@ People approve the spec and the plan. Agents never self-approve.
 
 | Component | Kind | What it does | Why it is in this plugin |
 |---|---|---|---|
-| `spec-creator` | agent (opus) | Writes one spec with EARS criteria, provenance, budgets and edge cases; asks clarifying questions instead of guessing. Writes only the spec file. | First step of the workflow |
+| `spec-creator` | agent (opus) | Writes one spec with EARS criteria, provenance, budgets and edge cases; asks clarifying questions instead of guessing; does not finish while a mandatory requirement has no acceptance criterion (`Requirement coverage` table, since 1.1.0). Writes only the spec file. | First step of the workflow |
 | `implementation-planner` | agent (opus) | Reads an Approved spec and writes a phased, file-specific plan with owned paths, a task DAG, the repository's verification commands and an AC coverage table. Refuses unapproved specs; never invents requirements. Writes only the plan file. | Second step |
 | `implementer` | agent (sonnet) | Implements one plan task inside its owned paths and self-verifies with the repository's own tests. | Third step, dispatched by `run-plan` |
 | `plan-verifier` | agent (sonnet), read-only | Final gate: proves every spec criterion is implemented, tested and committed. | Last step |
