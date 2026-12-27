@@ -10,6 +10,13 @@
 // Usage: node scripts/run-evals.mjs <plugin> [--report] [any claude plugin eval option, e.g. --runs 3 --tag smoke]
 //   --report   write plugins/<plugin>/evals/REPORT.md from the result (scripts/eval-report.mjs)
 //   Default options: --no-publish --trust-plugin. The JSON result goes to plugins/<plugin>/evals/results/<ts>.json.
+//
+// Installed copies (smoke eval in a consumer project after install, update or rollback):
+//   node scripts/run-evals.mjs --installed <plugin>@<marketplace> [--project <dir>] [claude plugin eval options]
+//   Reads `claude plugin list --json` in <dir> (default: the current directory) and evaluates the installed cache
+//   copies of the plugin and of its dependencies — the exact bytes that project loads. `claude plugin eval
+//   <plugin>@<marketplace>` alone (Claude Code 2.1.332) runs in an isolated configuration without the dependencies,
+//   so a plugin that declares any stays disabled there. The JSON result goes to the OS temp directory.
 import { cpSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname, relative } from 'node:path';
@@ -18,15 +25,46 @@ import { spawnSync } from 'node:child_process';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const [plugin, ...rest] = process.argv.slice(2);
+const argv = process.argv.slice(2);
+const installedIdx = argv.indexOf('--installed');
+const installedId = installedIdx >= 0 ? argv[installedIdx + 1] : null;
+const projectIdx = argv.indexOf('--project');
+const projectDir = resolve(projectIdx >= 0 ? argv[projectIdx + 1] : process.cwd());
+const consumed = new Set([
+  ...(installedIdx >= 0 ? [installedIdx, installedIdx + 1] : []),
+  ...(projectIdx >= 0 ? [projectIdx, projectIdx + 1] : []),
+]);
+const positional = argv.filter((a, i) => !consumed.has(i));
+const plugin = installedId ? installedId.split('@')[0] : positional[0];
+const rest = installedId ? positional : positional.slice(1);
 if (!plugin || plugin.startsWith('--')) {
-  console.error('usage: node scripts/run-evals.mjs <plugin> [--report] [claude plugin eval options]');
+  console.error('usage: node scripts/run-evals.mjs <plugin> [--report] [claude plugin eval options]\n       node scripts/run-evals.mjs --installed <plugin>@<marketplace> [--project <dir>] [claude plugin eval options]');
   process.exit(2);
 }
-const writeReport = rest.includes('--report');
+const writeReport = !installedId && rest.includes('--report');
 const passthrough = rest.filter((a) => a !== '--report');
 
-const manifestOf = (name) => JSON.parse(readFileSync(join(root, 'plugins', name, '.claude-plugin', 'plugin.json'), 'utf8'));
+/** Source directory of a plugin: this repository's working copy, or the installed cache copy in the project. */
+let installed = null;
+if (installedId) {
+  const marketplace = installedId.split('@')[1];
+  const list = JSON.parse(spawnSync('claude', ['plugin', 'list', '--json'], { cwd: projectDir, encoding: 'utf8' }).stdout);
+  installed = new Map(
+    list
+      .filter((p) => p.id.endsWith(`@${marketplace}`) && p.enabled !== false && (!p.projectPath || resolve(p.projectPath) === projectDir))
+      .map((p) => [p.id.split('@')[0], p.installPath]),
+  );
+  if (!installed.has(plugin)) {
+    console.error(`${installedId} is not installed and enabled in ${projectDir} (claude plugin list --json)`);
+    process.exit(1);
+  }
+}
+const dirOf = (name) => (installed ? installed.get(name) : join(root, 'plugins', name));
+const manifestOf = (name) => {
+  const dir = dirOf(name);
+  if (!dir) throw new Error(`dependency ${name} is not installed in ${projectDir}`);
+  return JSON.parse(readFileSync(join(dir, '.claude-plugin', 'plugin.json'), 'utf8'));
+};
 
 /** Transitive dependencies inside this marketplace, dependencies before dependents. */
 export function transitiveDeps(name, seen = new Set()) {
@@ -54,8 +92,9 @@ function caseDirs(evalsDir) {
 const deps = transitiveDeps(plugin);
 const scratchRoot = mkdtempSync(join(tmpdir(), `plugin-eval-${plugin}-`));
 const scratch = join(scratchRoot, plugin);
-cpSync(join(root, 'plugins', plugin), scratch, { recursive: true, filter: (src) => !src.includes(`${join('evals', 'results')}`) });
-for (const dep of deps) cpSync(join(root, 'plugins', dep), join(scratch, '.eval-deps', dep), { recursive: true, filter: (src) => !src.includes(`${join('evals')}`) });
+cpSync(dirOf(plugin), scratch, { recursive: true, filter: (src) => !src.includes(`${join('evals', 'results')}`) });
+for (const dep of deps) cpSync(dirOf(dep), join(scratch, '.eval-deps', dep), { recursive: true, filter: (src) => !src.includes(`${join('evals')}`) });
+if (installed) console.error(`installed copies: ${[plugin, ...deps].map((n) => `${n} (${manifestOf(n).version})`).join(', ')}`);
 
 for (const dir of caseDirs(join(scratch, 'evals'))) {
   const file = join(dir, 'prompt.md');
@@ -68,7 +107,7 @@ for (const dir of caseDirs(join(scratch, 'evals'))) {
   writeFileSync(file, `---\n${stringifyYaml(fm)}---\n${body}`);
 }
 
-const resultsDir = join(root, 'plugins', plugin, 'evals', 'results');
+const resultsDir = installed ? mkdtempSync(join(tmpdir(), `plugin-eval-results-${plugin}-`)) : join(root, 'plugins', plugin, 'evals', 'results');
 mkdirSync(resultsDir, { recursive: true });
 const out = join(resultsDir, `${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
 const args = ['plugin', 'eval', scratch, '--no-publish', '--trust-plugin', ...passthrough, '--json', out];
