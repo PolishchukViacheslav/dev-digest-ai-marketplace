@@ -4,6 +4,20 @@ All notable changes to the `sdd-engineering` plugin. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the plugin follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.2] - 2026-12-27
+
+### Security
+
+- `workflow-retro` no longer pre-approves `Bash(python3 *analyze_journals.py*)` (the wildcard also matched other
+  python3 command lines); deep mode asks for permission before it runs the journal reader.
+- `metadata.permissions` names what the plugin really does: journal reads in the home directory (deep retro),
+  `git add`/`git commit` only on request, network only through `research-tools:researcher`, and which agents are
+  read-only by instruction rather than by tool list.
+
+### Fixed
+
+- The README dependency tree named 1.0.0.
+
 ## [1.1.1] - 2026-12-27
 
 ### Fixed

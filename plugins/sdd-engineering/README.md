@@ -33,7 +33,7 @@ No hooks and no MCP servers.
 ### Dependencies
 
 ```text
-sdd-engineering 1.0.0
+sdd-engineering 1.1.2
 ├── engineering-paved-path ^1.0.0   skills the planner and implementer load per task
 │                                   (typescript-expert, react-*, unit-testing, fastify-best-practices,
 │                                    onion-architecture, drizzle-orm-patterns, postgresql-table-design,
@@ -172,7 +172,7 @@ dependencies are missing stays disabled):
 
 ```bash
 node scripts/run-evals.mjs sdd-engineering --runs 1 --ablation none --tag smoke --allow-tools Write
-node scripts/run-evals.mjs sdd-engineering --runs 3 --allow-tools Write --report   # before a release; writes evals/REPORT.md
+node scripts/run-evals.mjs sdd-engineering --runs 5 --threshold 0.8 --allow-tools Write --report   # before a release; writes evals/REPORT.md
 ```
 
 ## Support

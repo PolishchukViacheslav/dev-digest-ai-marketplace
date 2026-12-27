@@ -4,6 +4,14 @@ All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the plugin uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-27
+
+### Security
+
+- `metadata.permissions` and the README now say that the read-only shell list and the internet-only-when-needed
+  rule are enforced by the agent's instructions, not by the plugin, and show settings rules for a hard limit.
+  No change to the agent's tools or behaviour; the report footer names 1.0.2.
+
 ## [1.0.1] - 2026-12-27
 
 ### Fixed

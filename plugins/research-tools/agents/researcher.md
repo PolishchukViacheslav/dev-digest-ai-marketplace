@@ -179,7 +179,7 @@ finding — so they can be scanned independently.
 End every report, after the last template section, with this exact line so the reader can tell which release
 produced it:
 
-`— research-tools:researcher · research-tools 1.0.1`
+`— research-tools:researcher · research-tools 1.0.2`
 
 ## When you find nothing
 
