@@ -2,16 +2,32 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "architecture-review",
   "displayName": "Architecture Review",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A read-only architecture reviewer that audits a diff or a set of files against the current repository's own documented layering and boundary rules and returns severity-grouped findings with file:line evidence and a PASS/FAIL gate.",
-  "author": { "name": "AI Engineering", "url": "https://github.com/PolishchukViacheslav" },
+  "author": {
+    "name": "AI Engineering",
+    "url": "https://github.com/PolishchukViacheslav"
+  },
   "homepage": "https://polishchukviacheslav.github.io/dev-digest-ai-marketplace/#/plugin/architecture-review",
   "repository": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace",
   "license": "MIT",
-  "keywords": ["architecture", "code-review", "agent", "read-only", "layering", "onion-architecture", "boundaries"],
-  "engines": { "claude-code": ">=2.1.110" },
+  "keywords": [
+    "architecture",
+    "code-review",
+    "agent",
+    "read-only",
+    "layering",
+    "onion-architecture",
+    "boundaries"
+  ],
+  "engines": {
+    "claude-code": ">=2.1.110"
+  },
   "dependencies": [
-    { "name": "engineering-paved-path", "version": "^1.0.0" }
+    {
+      "name": "engineering-paved-path",
+      "version": "^1.0.0"
+    }
   ],
   "metadata": {
     "owner": "AI Engineering",

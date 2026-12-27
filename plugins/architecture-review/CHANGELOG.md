@@ -4,6 +4,12 @@ All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the plugin uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-27
+
+### Fixed
+
+- `Verification` now runs the smoke case on the installed copies with `scripts/run-evals.mjs --installed`; `claude plugin eval <plugin>@<marketplace>` alone does not load the dependency on Claude Code 2.1.332.
+
 ## [1.0.0] - 2026-12-27
 
 ### Added

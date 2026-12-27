@@ -148,10 +148,12 @@ and `architecture-review` should all be enabled.
 
 ## Verification
 
-After installing from the marketplace (the three dependencies are installed with it), run the smoke case:
+After installing from the marketplace (the three dependencies are installed with it), run the smoke case on the
+installed copies from a checkout of the marketplace repository:
 
 ```bash
-claude plugin eval sdd-engineering@dev-digest-ai-marketplace --no-publish --tag smoke --runs 1 --allow-tools Write
+node scripts/run-evals.mjs --installed sdd-engineering@dev-digest-ai-marketplace --project <your repo> \
+  --tag smoke --runs 1 --allow-tools Write
 ```
 
 Green means the `spec-smoke` case scores 1.00: a spec file was created under `specs/`, it contains EARS
@@ -160,8 +162,9 @@ and the `spec-creator` agent produced it. `--tag negative` (no `--allow-tools` n
 nothing from this plugin may fire; green is 1.00 there too. `spec-smoke` and `planner-reads-spec` need the
 `Write` grant because the agents write files in the eval workspace.
 
-A run without the dependencies records `dependency-unsatisfied`, nothing from this plugin loads, and the scores
-mean nothing; always evaluate the installed plugin or use the runner below.
+`claude plugin eval sdd-engineering@dev-digest-ai-marketplace` alone runs in an isolated configuration that does not
+load the dependencies on Claude Code 2.1.332: the run records `dependency-unsatisfied`, nothing from this plugin loads,
+and the scores mean nothing. Always use the runner, which loads the installed dependencies with the plugin.
 
 In a checkout of the marketplace repository, maintainers run the suite on the working copy with the dependencies
 loaded from the same commit (`claude plugin eval <path>` alone loads only the plugin under test, and a plugin whose
