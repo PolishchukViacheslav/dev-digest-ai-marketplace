@@ -1,18 +1,18 @@
 ---
 plugin: research-tools
-version: 1.0.0
+version: 1.0.1
 date: 2026-12-27
 claude_code: 2.1.332
 cases: 2
 passed: 2
 partial: false
-cost_usd_estimate: 0.3393
+cost_usd_estimate: 0.3029
 ---
 
-# Eval report — research-tools 1.0.0
+# Eval report — research-tools 1.0.1
 
 2/2 cases passed on Claude Code 2.1.332 (2026-12-27).
-Estimated cost of the run at list price: $0.3393; wall clock 21 s.
+Estimated cost of the run at list price: $0.3029; wall clock 22 s.
 
 | Case | Score (with plugin) | Δ vs no plugin | Runs | Run errors | Result |
 |---|---|---|---|---|---|

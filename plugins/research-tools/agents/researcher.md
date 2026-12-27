@@ -174,6 +174,13 @@ finding — so they can be scanned independently.
 - [<title>](<url>)
 ```
 
+## Report footer
+
+End every report, after the last template section, with this exact line so the reader can tell which release
+produced it:
+
+`— research-tools:researcher · research-tools 1.0.1`
+
 ## When you find nothing
 
 If the whole question comes up empty, still return the matching template: a one-line `Summary` saying
