@@ -61,7 +61,7 @@ describe('buildCatalog on a full fixture marketplace', () => {
       assert.equal(record.installCommand, `/plugin install ${record.plugin}@fixture-marketplace`);
     }
     assert.equal(index.plugins[1].cliInstallCommand, 'claude plugin install workflow@fixture-marketplace --scope project');
-    assert.equal(index.schemaVersion, 1);
+    assert.equal(index.schemaVersion, 2);
     assert.equal(index.generatedAt, NOW.toISOString());
   });
 
@@ -88,6 +88,13 @@ describe('buildCatalog on a full fixture marketplace', () => {
     assert.equal(result.index.warnings.length, warnings.length);
   });
 
+  it('warns about hooks and MCP servers that metadata.permissions does not declare', () => {
+    // Expected: one warning per undeclared hook event and per undeclared server; the build still succeeds.
+    assert.ok(warnings.includes('hook:workflow:PostToolUse: side effects are not declared in metadata.permissions.hooks'));
+    assert.ok(warnings.includes('hook:workflow:SessionStart: side effects are not declared in metadata.permissions.hooks'));
+    assert.ok(warnings.includes('mcp:workflow:fixture-server: auth and data accessed are not declared in metadata.permissions.mcp'));
+  });
+
   it('derives agent access mode from tools', () => {
     const reviewer = result.index.artifacts.find((a) => a.id === 'agent:workflow:reviewer');
     const builder = result.index.artifacts.find((a) => a.id === 'agent:workflow:builder');
@@ -103,20 +110,24 @@ describe('buildCatalog on a full fixture marketplace', () => {
   it('reads hooks from hooks.json and inline plugin.json config', () => {
     const post = result.index.artifacts.find((a) => a.id === 'hook:workflow:PostToolUse');
     const start = result.index.artifacts.find((a) => a.id === 'hook:workflow:SessionStart');
-    // Expected: event, matcher and command of each handler.
-    assert.deepEqual(post.hook.handlers, [{ matcher: 'Edit|Write', type: 'command', command: 'npm run fmt', timeout: 30 }]);
+    // Expected: event, matcher and command of each handler; no declaration → side effects null.
+    assert.deepEqual(post.hook.handlers, [
+      { matcher: 'Edit|Write', type: 'command', command: 'npm run fmt', timeout: 30, sideEffects: null },
+    ]);
     assert.equal(post.hook.source, 'plugins/workflow/hooks/hooks.json');
     assert.equal(start.hook.source, 'plugins/workflow/.claude-plugin/plugin.json');
   });
 
   it('keeps MCP env and header names but never their values', () => {
     const server = result.index.artifacts.find((a) => a.id === 'mcp:workflow:fixture-server');
-    // Expected: names only, tools from metadata.mcpTools, stdio transport.
+    // Expected: names only, stdio transport; nothing declared → auth, data accessed null and tools empty.
     assert.deepEqual(server.mcp.envKeys, ['FIXTURE_TOKEN']);
     assert.deepEqual(server.mcp.headerKeys, ['Authorization']);
-    assert.deepEqual(server.mcp.tools, ['search', 'fetch']);
     assert.equal(server.mcp.transport, 'stdio');
-    assert.equal(server.mcp.auth, 'env: FIXTURE_TOKEN; headers: Authorization');
+    assert.equal(server.mcp.credentials, 'env: FIXTURE_TOKEN; headers: Authorization');
+    assert.equal(server.mcp.auth, null);
+    assert.equal(server.mcp.dataAccessed, null);
+    assert.deepEqual(server.mcp.tools, []);
     const serialized = JSON.stringify(result.index);
     assert.ok(!serialized.includes('super-secret-value-123'));
     assert.ok(!serialized.includes('header-secret-456'));

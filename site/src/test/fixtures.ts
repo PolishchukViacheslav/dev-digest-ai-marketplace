@@ -130,7 +130,9 @@ export function fixtureData(): CatalogData {
     hook: {
       event: 'PostToolUse',
       source: 'plugins/research-kit/hooks/hooks.json',
-      handlers: [{ matcher: 'Edit|Write', type: 'command', command: 'npm run fmt', timeout: 30 }],
+      handlers: [
+        { matcher: 'Edit|Write', type: 'command', command: 'npm run fmt', timeout: 30, sideEffects: 'rewrites the edited files with the formatter' },
+      ],
     },
   });
   const mcp = artifact({
@@ -151,7 +153,9 @@ export function fixtureData(): CatalogData {
       url: null,
       envKeys: ['DOCS_TOKEN'],
       headerKeys: [],
-      auth: 'env: DOCS_TOKEN',
+      credentials: 'env: DOCS_TOKEN',
+      auth: 'DOCS_TOKEN environment variable (read-only token)',
+      dataAccessed: 'reads pages of the docs site; writes nothing',
       tools: [],
     },
   });
@@ -203,7 +207,7 @@ export function fixtureData(): CatalogData {
 
   return {
     index: {
-      schemaVersion: 1,
+      schemaVersion: 2,
       generatedAt: '2026-12-27T00:00:00.000Z',
       marketplace: {
         name: MARKETPLACE,

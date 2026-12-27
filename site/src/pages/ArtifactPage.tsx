@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { en } from '../i18n/en';
 import { siblingUrl } from '../lib/format';
 import { pluginHref } from '../lib/routes';
-import type { ArtifactRecord } from '../lib/types';
+import type { ArtifactRecord, HookHandler } from '../lib/types';
 import { useCatalog } from '../state/CatalogContext';
 import { KindBadge, StatusBadge } from '../components/Badges';
 import { CopyCommand } from '../components/CopyCommand';
@@ -178,26 +178,19 @@ function KindDetails({ artifact }: { artifact: ArtifactRecord }) {
         <Row label={t.hookEvent}>
           <code>{hook.event}</code>
         </Row>
-        <Row label={t.hookSource}>
-          <a className="mono small" href={artifact.githubUrl} target="_blank" rel="noopener noreferrer">
-            {hook.source}
-          </a>
-        </Row>
         <Row label={t.hookHandlers}>
           <ul className="handler-list">
             {hook.handlers.map((handler, index) => (
               <li key={`${handler.matcher ?? ''}-${index}`} className="handler">
-                <span className="small">
-                  {`${t.hookMatcher}: `}
-                  <code>{handler.matcher ?? t.hookAnyMatcher}</code>
-                  {` ${en.common.separator} ${t.hookType}: `}
-                  <code>{handler.type}</code>
-                  {handler.timeout !== null && ` ${en.common.separator} ${t.hookTimeout(handler.timeout)}`}
-                </span>
-                {handler.command && <pre className="code-block">{handler.command}</pre>}
+                <HookHandlerFacts handler={handler} />
               </li>
             ))}
           </ul>
+        </Row>
+        <Row label={t.hookSource}>
+          <a className="mono small" href={artifact.githubUrl} target="_blank" rel="noopener noreferrer">
+            {hook.source}
+          </a>
         </Row>
       </dl>
     );
@@ -220,8 +213,14 @@ function KindDetails({ artifact }: { artifact: ArtifactRecord }) {
             <code className="break">{mcp.url}</code>
           </Row>
         )}
+        <Row label={t.mcpAuth}>
+          <Declared value={mcp.auth} />
+        </Row>
+        <Row label={t.mcpDataAccessed}>
+          <Declared value={mcp.dataAccessed} />
+        </Row>
         <Row label={t.mcpTools}>{joinOr(mcp.tools, t.mcpToolsRuntime)}</Row>
-        <Row label={t.mcpAuth}>{mcp.auth}</Row>
+        <Row label={t.mcpCredentials}>{mcp.credentials}</Row>
         <Row label={t.mcpSource}>
           <a className="mono small" href={artifact.githubUrl} target="_blank" rel="noopener noreferrer">
             {mcp.source}
@@ -231,4 +230,40 @@ function KindDetails({ artifact }: { artifact: ArtifactRecord }) {
     );
   }
   return null;
+}
+
+/** A value the plugin declares in plugin.json metadata.permissions, or a warning that it does not. */
+function Declared({ value }: { value: string | null }) {
+  if (value) return <>{value}</>;
+  return <span className="undeclared">{en.artifact.notDeclared}</span>;
+}
+
+function HookHandlerFacts({ handler }: { handler: HookHandler }) {
+  const t = en.artifact;
+  return (
+    <dl className="handler__facts">
+      <div className="handler__fact">
+        <dt>{t.hookMatcher}</dt>
+        <dd>
+          <code>{handler.matcher ?? t.hookAnyMatcher}</code>
+        </dd>
+      </div>
+      <div className="handler__fact">
+        <dt>{t.hookCommand}</dt>
+        <dd>
+          <span className="small faint">
+            {`${t.hookType}: ${handler.type}`}
+            {handler.timeout !== null && ` ${en.common.separator} ${t.hookTimeout(handler.timeout)}`}
+          </span>
+          {handler.command ? <pre className="code-block">{handler.command}</pre> : <span className="faint">{t.none}</span>}
+        </dd>
+      </div>
+      <div className="handler__fact">
+        <dt>{t.hookSideEffects}</dt>
+        <dd>
+          <Declared value={handler.sideEffects} />
+        </dd>
+      </div>
+    </dl>
+  );
 }

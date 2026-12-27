@@ -1,6 +1,7 @@
 // Markdown from the repository is untrusted: it is ALWAYS sanitised with DOMPurify after marked renders it.
-import { marked } from 'marked';
+import { Marked } from 'marked';
 import DOMPurify from 'dompurify';
+import { en } from '../i18n/en';
 
 export interface LinkContext {
   /** URL of the markdown file on GitHub (blob view); relative links resolve against it. */
@@ -37,9 +38,46 @@ function rewriteLinks(root: DocumentFragment, context: LinkContext | undefined) 
   }
 }
 
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+const isMermaid = (lang: string | undefined) => (lang ?? '').trim().split(/\s+/)[0]?.toLowerCase() === 'mermaid';
+
+/**
+ * A ```mermaid block without the mermaid library (too heavy for the catalog): a labelled "Diagram" block with the
+ * source collapsed and a link to the document on GitHub, which renders the diagram. Still sanitised below.
+ */
+function diagramBlock(source: string, context: LinkContext | undefined): string {
+  const t = en.markdown;
+  const link = context && /^https?:\/\//i.test(context.documentUrl)
+    ? `<p class="diagram__link"><a href="${escapeHtml(context.documentUrl)}">${escapeHtml(t.diagramOnGithub)}</a></p>`
+    : '';
+  return [
+    '<figure class="diagram">',
+    `<figcaption class="diagram__label">${escapeHtml(t.diagram)}</figcaption>`,
+    `<details class="diagram__source"><summary>${escapeHtml(t.diagramSource)}</summary>`,
+    `<pre><code class="language-mermaid">${escapeHtml(source)}</code></pre></details>`,
+    link,
+    '</figure>\n',
+  ].join('');
+}
+
+function parserFor(context: LinkContext | undefined): Marked {
+  return new Marked({
+    async: false,
+    gfm: true,
+    renderer: {
+      code(token) {
+        return isMermaid(token.lang) ? diagramBlock(token.text, context) : false;
+      },
+    },
+  });
+}
+
 /** Renders markdown to sanitised HTML. Scripts, event handlers and javascript: URLs never survive. */
 export function renderMarkdown(markdown: string, context?: LinkContext): string {
-  const html = marked.parse(markdown, { async: false, gfm: true });
+  const html = parserFor(context).parse(markdown, { async: false });
   const fragment = DOMPurify.sanitize(html, {
     USE_PROFILES: { html: true },
     FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'iframe', 'object', 'embed'],

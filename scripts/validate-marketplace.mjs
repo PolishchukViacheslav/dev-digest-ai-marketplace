@@ -10,6 +10,9 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, dirname, sep } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { parse as parseYaml } from 'yaml';
+import {
+  HOOKS_FILE, MCP_FILE, checkDeclarations, configSources, hookEvents, mcpServers, permissionDeclarations,
+} from './lib/hooks-mcp.mjs';
 
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?$/;
 const RANGE = /^(?:[\^~]|>=|<=|>|<|=)?\s*\d+(?:\.\d+){0,2}(?:-[0-9A-Za-z.-]+)?(?:\s+(?:>=|<=|>|<)\s*\d+(?:\.\d+){0,2})?$/;
@@ -209,6 +212,14 @@ export function validate({ root: rootArg, base = null }) {
         if (!fm.data.tools) errors.push(`${at}/agents/${f}: an explicit tools list is required`);
       }
     }
+
+    // Hooks and MCP servers run code, so metadata.permissions says what each one changes, sends or reads.
+    const report = (message) => errors.push(message);
+    const relPath = (full) => relative(root, full).split(sep).join('/');
+    const sources = (defaultFile, declared, kind) => configSources({ dir: p.dir, defaultFile, declared, kind, rel: relPath, report, label: at });
+    const events = hookEvents(sources(HOOKS_FILE, m.hooks, 'hooks'), { report, label: at });
+    const servers = mcpServers(sources(MCP_FILE, m.mcpServers, 'MCP'), { report, label: at });
+    for (const e of checkDeclarations({ events, servers, declarations: permissionDeclarations(m.metadata?.permissions) })) errors.push(`${at}: ${e}`);
 
     // Evals
     const evalsDir = join(p.dir, 'evals');

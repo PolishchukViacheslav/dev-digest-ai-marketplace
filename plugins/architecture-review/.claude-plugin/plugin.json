@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "architecture-review",
   "displayName": "Architecture Review",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "A read-only architecture reviewer that audits a diff or a set of files against the current repository's own documented layering and boundary rules and returns severity-grouped findings with file:line evidence and a PASS/FAIL gate.",
   "author": {
     "name": "AI Engineering",
@@ -33,7 +33,7 @@
     "owner": "AI Engineering",
     "backupOwner": "unassigned",
     "support": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace/issues/new?labels=architecture-review",
-    "status": "approved",
+    "status": "experimental",
     "permissions": {
       "filesystem": "reads the repository, its architecture docs and a diff file the caller names; writes nothing",
       "shell": "none",

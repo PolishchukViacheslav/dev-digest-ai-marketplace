@@ -234,10 +234,12 @@ export const en = {
     hookSource: 'Declared in',
     hookHandlers: 'Handlers',
     hookMatcher: 'Matcher',
-    hookAnyMatcher: 'every call',
+    hookAnyMatcher: 'none (runs on every event)',
     hookType: 'Type',
     hookCommand: 'Command',
     hookTimeout: (seconds: number) => `timeout ${seconds}s`,
+    hookSideEffects: 'Side effects',
+    notDeclared: 'not declared in plugin.json (metadata.permissions)',
     mcpServer: 'Server',
     mcpTransport: 'Transport',
     mcpCommand: 'Command',
@@ -245,6 +247,8 @@ export const en = {
     mcpTools: 'Tools',
     mcpToolsRuntime: 'discovered at runtime — see the plugin README',
     mcpAuth: 'Auth',
+    mcpDataAccessed: 'Data accessed',
+    mcpCredentials: 'Credentials in the config',
     mcpSource: 'Declared in',
     notFoundTitle: 'Component not found',
     notFoundBody: (id: string) => `There is no component “${id}” in this catalog.`,
@@ -284,7 +288,7 @@ export const en = {
     pluginPlaceholder: '<plugin>',
     projectScopeTitle: 'Install for everyone in a repository',
     projectScopeBody:
-      'Project scope writes the plugin into .claude/settings.json, which you commit. Each collaborator runs the same command once per clone.',
+      'Project scope writes the marketplace and the plugin into .claude/settings.json. Commit that file: collaborators who trust the repository are prompted to install the same marketplace and plugin, so they do not run this command themselves.',
     checkTitle: 'Check what is installed',
     checkBody:
       'Claude Code is the source of truth for what is installed. This site never sees your machine; ask the CLI instead.',
@@ -317,6 +321,9 @@ export const en = {
   markdown: {
     loading: 'Loading…',
     error: 'The document could not be loaded.',
+    diagram: 'Diagram',
+    diagramSource: 'Show the diagram source (Mermaid)',
+    diagramOnGithub: 'View the rendered diagram on GitHub',
   },
   common: {
     external: '↗',

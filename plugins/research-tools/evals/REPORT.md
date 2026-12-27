@@ -1,6 +1,6 @@
 ---
 plugin: research-tools
-version: 1.0.2
+version: 1.0.3
 date: 2026-12-27
 claude_code: 2.1.332
 cases: 2
@@ -8,14 +8,14 @@ passed: 2
 threshold: 0.8
 min_runs: 5
 partial: false
-cost_usd_estimate: 0.7531
+cost_usd_estimate: 0.7736
 ---
 
-# Eval report — research-tools 1.0.2
+# Eval report — research-tools 1.0.3
 
 2/2 cases passed on Claude Code 2.1.332 (2026-12-27): mean score
 ≥ 0.80 over at least 5 runs per case.
-Estimated cost of the run at list price: $0.7531; wall clock 22 s.
+Estimated cost of the run at list price: $0.7736; wall clock 23 s.
 
 | Case | Score (with plugin) | Δ vs no plugin | Runs | Run errors | Result |
 |---|---|---|---|---|---|

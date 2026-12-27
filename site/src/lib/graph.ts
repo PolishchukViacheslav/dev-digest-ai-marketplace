@@ -46,3 +46,13 @@ export function dependentTree(plugin: PluginRecord, byName: Map<string, PluginRe
     });
   return walk(plugin, new Set([plugin.name]));
 }
+
+/**
+ * The plugin the Getting started page uses as its install example: the entry point of the graph — a plugin that
+ * brings dependencies and that no other plugin depends on — skipping deprecated plugins. Falls back to the first
+ * plugin that is not deprecated, then to the first plugin.
+ */
+export function entryPointPlugin(plugins: readonly PluginRecord[]): PluginRecord | undefined {
+  const active = plugins.filter((plugin) => plugin.status !== 'deprecated');
+  return active.find((plugin) => plugin.dependencies.length > 0 && plugin.dependents.length === 0) ?? active[0] ?? plugins[0];
+}

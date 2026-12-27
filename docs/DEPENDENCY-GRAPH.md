@@ -42,7 +42,7 @@ Everything crosses a plugin boundary through its namespace, never through a file
 
 | Plugin | Audience | Permissions | Changes when |
 |---|---|---|---|
-| engineering-paved-path | every engineer, many workflows | instructions only (one diagnostics script) | a stack practice changes |
+| engineering-paved-path | every engineer, many workflows | instructions only (no scripts since 1.0.1) | a stack practice changes |
 | research-tools | anyone who needs read-only discovery | read-only, optional web | the research method changes |
 | architecture-review | reviewers, CI gates, the SDD workflow | read-only | review rules change |
 | sdd-engineering | teams running spec-driven development | writes specs, plans, code; runs tests | the workflow changes |

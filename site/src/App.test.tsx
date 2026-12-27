@@ -275,6 +275,16 @@ describe('markdown bodies from the repository', () => {
     expect(await screen.findByText('The document could not be loaded.')).toBeInTheDocument();
   });
 
+  it('shows a README mermaid block as a Diagram that links to the README on GitHub', async () => {
+    const readme = '# Paved Path\n\n```mermaid\nflowchart TD\n  A --> B\n```\n';
+    renderApp('#/plugin/paved-path', fixtureData(), async () => readme);
+    const link = await screen.findByRole('link', { name: 'View the rendered diagram on GitHub' });
+    // Expected: the plugin README on GitHub, from the index repository URL; the source is collapsed, not shown raw.
+    expect(link).toHaveAttribute('href', 'https://github.com/example-org/example-marketplace/blob/main/plugins/paved-path/README.md');
+    expect(screen.getAllByText('Diagram')[0]).toBeInTheDocument();
+    expect(screen.getAllByText('Show the diagram source (Mermaid)')[0]!.closest('details')).not.toHaveAttribute('open');
+  });
+
   it('renders release notes inside the changelog', () => {
     renderApp('#/plugin/paved-path');
     fireEvent.click(screen.getByText('Release notes'));

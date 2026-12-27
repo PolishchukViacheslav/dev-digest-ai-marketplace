@@ -17,7 +17,7 @@ You should be able to open a correct pull request with this page alone.
 
 ## Before you start
 
-- Node.js 22+, npm 10+, Claude Code 2.1.110+ (the CI uses the current release), Python 3 for `workflow-retro`.
+- Node.js 22+, npm 10+, Claude Code 2.1.110+ (CI pins the version it validates with, `CLAUDE_CODE_VERSION` in `.github/workflows/validate.yml`), Python 3 for `workflow-retro`.
 - `npm ci` at the repository root installs the validator and index builder dependencies.
 - Read [docs/PLUGIN-GUIDELINES.md](docs/PLUGIN-GUIDELINES.md) (structure, naming, paths, docs, evals) and
   [docs/SECURITY.md](docs/SECURITY.md) (what is never allowed in a plugin).
@@ -126,6 +126,8 @@ Copied into every pull request by `.github/pull_request_template.md`:
   administrators can bypass the review only through a pull request, for emergencies or when the only code owner is the
   author; record why in the pull request.
 - Release tags `*--v*` are protected by a tag ruleset: they can be created but never moved or deleted.
+- The `stable` branch (the stable channel) is protected by a branch ruleset: it cannot be deleted or force-pushed,
+  so every promotion is a new commit on top of the previous one (`scripts/promote-stable.mjs`).
 - Platform rules (catalog, CI, validator, site, release tooling) are owned centrally; each plugin's content is owned by
   its domain team. A single central reviewer for everything becomes a queue; an unowned catalog collects duplicates.
 - Release tags are created from `main` after merge with `scripts/release.sh` ([docs/RELEASES.md](docs/RELEASES.md)).

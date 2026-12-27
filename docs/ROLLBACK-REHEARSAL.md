@@ -56,7 +56,7 @@ New headless sessions in the consumer repository (`claude -p`, Sonnet 5.5):
 
 | Session | What ran | Plugins loaded (telemetry) | Components seen in telemetry | Cost (`total_cost_usd` of the session result) |
 |---|---|---|---|---|
-| A | request → spec (owner approved) | all four at 1.0.0 | `sdd-engineering:spec-creator`, `research-tools:researcher` (delegated discovery), `sdd-engineering:implementation-planner` | $3.72 |
+| A | request → spec (approved in the session: the request told the agent to treat the decisions as approved; there is no separate owner record) | all four at 1.0.0 | `sdd-engineering:spec-creator`, `research-tools:researcher` (delegated discovery), `sdd-engineering:implementation-planner` | $3.72 |
 | A2 | spec → plan (single-agent) | all four at 1.0.0 | `sdd-engineering:implementation-planner`, `research-tools:researcher`; `engineering-paved-path:*` skills loaded by namespace | $2.40 |
 | B | `/sdd-engineering:run-plan docs/plans/products-search.md --single` | all four at 1.0.0 | `sdd-engineering:implementer` ×4, `architecture-review:architecture-reviewer`, `sdd-engineering:plan-verifier`, skill `sdd-engineering:run-plan` | $1.28 |
 | C | `/sdd-engineering:workflow-retro …` (manual) | all four at 1.0.0 | skill `sdd-engineering:workflow-retro` | $0.26 |
@@ -124,7 +124,7 @@ mapped to an acceptance criterion in a table a reviewer can check.
 ## Roll back to the stable channel
 
 At the time of this rehearsal the stable channel (`#stable`, marketplace `dev-digest-ai-marketplace-stable`) pinned
-all four plugins to their 1.0.0 tags and commit `eb45020`. Since the approval review it pins the approved versions
+all four plugins to their 1.0.0 tags and commit `eb45020`. Since the approval review it pins the security-fixed versions
 ([RELEASES.md](RELEASES.md#channels-latest-and-stable)). `scripts/rollback.sh --scope project` printed and ran:
 
 ```text
@@ -143,8 +143,10 @@ $ claude plugin install sdd-engineering@dev-digest-ai-marketplace-stable --scope
 ```
 
 `claude plugin list --json`: `sdd-engineering@dev-digest-ai-marketplace-stable` **1.0.0** and its three dependencies at
-1.0.0, all enabled, no dependency errors. Plugin data directories were 0 bytes before and after (these plugins keep no
-state); specs, plans and the retro ledger in the repository were untouched.
+1.0.0, all enabled, no dependency errors. No plugin data directory exists for these plugins
+(`~/.claude/plugins/data/<plugin>-<marketplace>`; they keep no state), before or after; specs, plans and the retro
+ledger in the repository were untouched. (The script printed `data: 0` because `claude plugin list --json` reports no
+size; `rollback.sh` now measures the folder and prints `none` when it does not exist.)
 
 A new session (the equivalent of `/reload-plugins`) loaded:
 

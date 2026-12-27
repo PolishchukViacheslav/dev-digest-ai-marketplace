@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "research-tools",
   "displayName": "Research Tools",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "A read-only researcher agent that finds information in the current repository or on the public internet and answers in a strict, cited format — for engineers and for agents that need facts before they plan or write.",
   "author": {
     "name": "AI Engineering",
@@ -26,7 +26,7 @@
     "owner": "AI Engineering",
     "backupOwner": "unassigned",
     "support": "https://github.com/PolishchukViacheslav/dev-digest-ai-marketplace/issues/new?labels=research-tools",
-    "status": "approved",
+    "status": "experimental",
     "permissions": {
       "filesystem": "reads the repository and any directory the session can read; it has no Edit or Write tool, so it cannot change files",
       "shell": "the Bash tool itself is not restricted: the read-only command list (git log, git show, git blame, git diff, git ls-files, git grep, ls, wc, file, head, tail, <tool> --version) is enforced by the agent's instructions, and every Bash call still goes through the user's permission prompts. Teams that need a hard limit add Bash allow/deny rules in their settings",

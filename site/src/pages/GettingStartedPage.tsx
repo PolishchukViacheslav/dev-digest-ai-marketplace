@@ -1,12 +1,13 @@
 import { en } from '../i18n/en';
 import { useCatalog } from '../state/CatalogContext';
 import { CopyCommand } from '../components/CopyCommand';
+import { entryPointPlugin } from '../lib/graph';
 
 export function GettingStartedPage() {
   const { data } = useCatalog();
   const { marketplace, plugins } = data.index;
   const source = marketplace.repoSlug ?? marketplace.repoUrl;
-  const example = plugins[0]?.name ?? en.gettingStarted.pluginPlaceholder;
+  const example = entryPointPlugin(plugins)?.name ?? en.gettingStarted.pluginPlaceholder;
   const t = en.gettingStarted;
 
   const commands = [

@@ -39,12 +39,19 @@ else
 fi
 
 echo "Moving ${plugin} from ${from} to ${to} (scope: ${scope})"
+# Plugin data lives in <config dir>/plugins/data/<plugin>-<marketplace>; `claude plugin list --json` reports no size,
+# so measure the folder itself and say "none" when it does not exist.
 echo "Plugin data before:"
-$dry_run || claude plugin list --json --data-size 2>/dev/null | node -e '
+data_dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/data"
+$dry_run || claude plugin list --json 2>/dev/null | node -e '
   let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => {
-    try { for (const p of JSON.parse(s)) console.log(`  ${p.id ?? p.name}  ${p.version ?? ""}  data: ${p.dataSize ?? p.data_size ?? 0}`); }
-    catch { console.log("  (could not parse claude plugin list --json)"); }
-  });' || true
+    try { for (const p of JSON.parse(s)) console.log(`${p.id ?? p.name} ${p.version ?? "?"}`); }
+    catch { console.error("  (could not parse claude plugin list --json)"); }
+  });' | while read -r id ver; do
+    dir="$data_dir/${id/@/-}"
+    if [[ -d "$dir" ]]; then size="$(du -sh "$dir" | cut -f1)"; else size="none"; fi
+    echo "  $id  $ver  data: $size"
+  done || true
 
 # 1. Leave the current channel; --prune also removes dependencies that were auto-installed for the plugin,
 #    so the same plugin names from the two catalogs never collide in one namespace.

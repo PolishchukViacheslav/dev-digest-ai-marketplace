@@ -4,6 +4,14 @@ All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the plugin uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-27
+
+### Changed
+
+- `metadata.status` is `experimental` until the second reviewer from another team signs the approval review
+  (`docs/reviews/2026-12-27-approval.md`), as `docs/SECURITY.md` requires before `approved`. Earlier releases were
+  listed as `approved` before that review existed. No change to prompts, tools or behaviour.
+
 ## [1.0.1] - 2026-12-27
 
 ### Security
