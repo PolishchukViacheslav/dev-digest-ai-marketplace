@@ -415,6 +415,10 @@ a.dep-node__name { color: var(--accent); }
 .trigger-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 .trigger-list li::marker { color: var(--text-faint); }
 .handler-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.handler { padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; min-width: 0; }
+.handler__facts { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.handler__fact { min-width: 0; }
+.undeclared { color: var(--warn); }
 .code-block {
   margin: 6px 0 0; padding: 12px 14px; background: var(--terminal-bg); color: var(--terminal-fg);
   border: 1px solid var(--border); border-radius: 10px; font-size: 12px; overflow-x: auto; white-space: pre;
@@ -439,6 +443,15 @@ a.dep-node__name { color: var(--accent); }
   border-radius: 10px; overflow-x: auto; font-size: 12px; line-height: 1.55;
 }
 .markdown pre code { padding: 0; background: none; color: inherit; font-size: inherit; }
+.markdown .diagram {
+  margin: 0 0 12px; padding: 12px 14px; background: var(--bg); border: 1px dashed var(--border-strong); border-radius: 10px;
+}
+.markdown .diagram__label {
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-faint); margin-bottom: 6px;
+}
+.markdown .diagram__source summary { cursor: pointer; font-size: 12px; color: var(--text-dim); }
+.markdown .diagram__source pre { margin: 8px 0 0; }
+.markdown .diagram__link { margin: 8px 0 0; font-size: 13px; }
 .markdown blockquote { padding: 4px 14px; border-left: 3px solid var(--border-strong); color: var(--text-dim); }
 .markdown table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 13px; }
 .markdown th, .markdown td {

@@ -77,19 +77,21 @@ Rules:
 | A plugin directory without `.claude-plugin/plugin.json`, or invalid JSON in it | exit 1, message names the file |
 | A marketplace entry with a remote source (GitHub, git URL, npm) | warning, plugin skipped (cannot be indexed from this repo) |
 | A component with broken YAML frontmatter, or a broken `hooks.json` / `.mcp.json` | warning on stderr, that component skipped, build continues |
+| A hook handler or MCP server without its `metadata.permissions` declaration | warning, component indexed with `sideEffects` / `auth` / `dataAccessed` `null` (the validator fails the pull request) |
 | Missing `README.md`, `CHANGELOG.md`, `COMPATIBILITY.md` or `evals/REPORT.md` | field is `null` / empty, build continues |
 | `plugins` list empty | valid empty index; the site shows empty states |
 | No git history or no tags | `sourceCommit`, `marketplace.commit`, `tag` and `sha` are `null` |
 
 ## 5. Index files
 
-All files are UTF-8 JSON written to `site/public/`. `schemaVersion` changes on any breaking change.
+All files are UTF-8 JSON written to `site/public/`. `schemaVersion` changes on any breaking change; it is `2` since
+`mcp.auth` became the declared text (the names the config references moved to `mcp.credentials`).
 
 ### 5.1 `index.json`
 
 ```ts
 interface CatalogIndex {
-  schemaVersion: 1;
+  schemaVersion: 2;
   generatedAt: string;                 // ISO 8601
   marketplace: {
     name: string;                      // "dev-digest-ai-marketplace"
@@ -169,10 +171,14 @@ interface ArtifactRecord extends BaseRecord {
             runsShell: boolean; model: string | null };
   command?: { argumentHint: string | null; allowedTools: string[]; model: string | null };
   hook?: { event: string; source: string;
-           handlers: Array<{ matcher: string | null; type: string; command: string | null; timeout: number | null }> };
+           handlers: Array<{ matcher: string | null; type: string; command: string | null; timeout: number | null;
+                             sideEffects: string | null }> };        // declared; null when undeclared
   mcp?: { server: string; source: string; transport: 'stdio' | 'http' | 'sse' | 'unknown';
           command: string | null; args: string[]; url: string | null;
-          envKeys: string[]; headerKeys: string[]; auth: string; tools: string[] };
+          envKeys: string[]; headerKeys: string[];
+          credentials: string;                 // what the config references: "none", "env: A, B", "headers: X"
+          auth: string | null; dataAccessed: string | null;   // declared; null when undeclared
+          tools: string[] };                   // declared; empty = discovered at runtime
 }
 ```
 
@@ -189,11 +195,16 @@ Derivation rules:
   of the body.
 - **Commands** — `commands/*.md`: frontmatter `description`, `argument-hint`, `allowed-tools`, `model`.
 - **Hooks** — `hooks/hooks.json` plus `plugin.json` `hooks` (path or inline). One artifact per event; handlers list
-  matcher, type and command.
+  matcher, type and command from the config, and `sideEffects` from `plugin.json` `metadata.permissions.hooks`: the
+  entry with the handler's exact `matcher`, else the entry for the event without a matcher, else `null`.
 - **MCP servers** — `.mcp.json` plus `plugin.json` `mcpServers` (path or inline), accepting both
   `{ "mcpServers": { … } }` and a bare map. One artifact per server. Only environment and header **names** are kept,
-  never values. `auth` summarises them (`none`, `env: A, B`, `headers: X`). Claude Code discovers MCP tools at runtime,
-  so `tools` lists `metadata.mcpTools.<server>` from `plugin.json` when present and is empty otherwise.
+  never values; `credentials` summarises them (`none`, `env: A, B`, `headers: X`, `OAuth`). `auth`, `dataAccessed` and
+  `tools` come from the `metadata.permissions.mcp` entry whose `server` matches. Claude Code discovers MCP tools at
+  runtime, so `tools` is empty when the entry does not list them.
+- **Declarations** — the shape of `metadata.permissions.hooks` / `.mcp` and the validator rules are in
+  [PLUGIN-GUIDELINES.md](PLUGIN-GUIDELINES.md#hooks-and-mcp-servers). The validator and the generator read hooks, MCP
+  servers and declarations through one module, `scripts/lib/hooks-mcp.mjs`.
 - **Compatibility label** — `Claude Code <engines.claude-code>`, else the first line of `COMPATIBILITY.md` that
   mentions a version, else `unknown`.
 - **Last eval** — frontmatter of `evals/REPORT.md` (`version`, `date`, `passed`, `cases`).
@@ -206,7 +217,7 @@ Derivation rules:
 
 ```ts
 interface ReleasesFile {
-  schemaVersion: 1;
+  schemaVersion: 2;
   generatedAt: string;
   releases: Array<{
     id: string;                        // "<plugin>@<version>"
@@ -231,7 +242,7 @@ interface ReleasesFile {
 
 ```ts
 interface StatsFile {
-  schemaVersion: 1;
+  schemaVersion: 2;
   generatedAt: string;
   marketplace: { name: string; commit: string | null; commitDate: string | null };
   counts: Record<Kind, number>;
@@ -291,8 +302,19 @@ install command with Copy · View source ↗ · rendered documentation when the 
 | skill | trigger examples (`## When to use`), scripts, references, allowed tools |
 | agent | role, tools, access mode (read-only / read-write), runs shell, model |
 | command | argument hint, allowed tools, model |
-| hook | event, each handler's matcher, type and command |
-| mcp | server, transport, command or URL, tools, auth (env and header names only) |
+| hook | event; per handler: matcher, command (with type and timeout), side effects (declared) · declared in |
+| mcp | server, transport, command or URL, auth (declared), data accessed (declared), tools (declared, else "discovered at runtime"), credentials in the config (env and header names only) · declared in |
+
+When `metadata.permissions` has no entry for a field marked "declared", the page shows "not declared in plugin.json
+(metadata.permissions)" in the warning colour instead of an empty value.
+
+### 7.3 Getting started
+
+The install, project-scope and update commands use the entry-point plugin as the example: the first plugin (in
+marketplace order) that has dependencies, is not a dependency of any other plugin and is not deprecated; else the first
+plugin that is not deprecated; else the first plugin; `<plugin>` for an empty catalog. The project-scope text matches the
+README: `--scope project` writes `.claude/settings.json`, which is committed, and collaborators who trust the repository
+are prompted to install the same marketplace and plugin.
 
 ## 8. Extra features (static, no backend)
 
@@ -320,6 +342,10 @@ install command with Copy · View source ↗ · rendered documentation when the 
 - Responsive from 360 px: the search sidebar collapses above results, grids reflow.
 - Repository content is untrusted: markdown is rendered with `marked` and **always** sanitised with DOMPurify. Links to
   other sites open in a new tab with `rel="noopener noreferrer"`; relative links are rewritten to the file on GitHub.
+- A ```` ```mermaid ```` block is not drawn (the mermaid library is too heavy for the catalog). It renders as a block
+  labelled "Diagram" with the source collapsed in `<details>` and a link "View the rendered diagram on GitHub" to the
+  document on GitHub (built from `marketplace.repoUrl`), which renders it. The block goes through DOMPurify like the
+  rest of the body; the diagram source stays text.
 
 ## 11. Acceptance criteria
 
@@ -348,9 +374,13 @@ Priority: M = must, S = should. Verification: T = automated test, B = build/CI c
 | SITE-AC19 | THE site SHALL default to the dark theme and, WHEN the user toggles the theme, SHALL persist the choice in `localStorage`. | S | T |
 | SITE-AC20 | THE site SHALL keep every user-visible string in `site/src/i18n/en.ts`; a test SHALL fail on literal UI text in components. | M | T |
 | SITE-AC21 | The What's new page SHALL list releases newest first and link the RSS feed; `feed.xml` SHALL be valid RSS 2.0 with one item per release. | M | T |
-| SITE-AC22 | The Getting started page SHALL show the three steps (add marketplace, install plugin, reload), `claude plugin list --json`, how to turn on auto-update, and the difference between a marketplace update and a plugin update, each command with Copy. | M | T, R |
+| SITE-AC22 | The Getting started page SHALL show the three steps (add marketplace, install plugin, reload), `claude plugin list --json`, how to turn on auto-update, and the difference between a marketplace update and a plugin update, each command with Copy, using the entry-point plugin of §7.3 as the example. | M | T, R |
 | SITE-AC23 | THE build SHALL use `base: './'` and hash routing so `site/dist/` works under `/dev-digest-ai-marketplace/` without server rewrites. | M | B |
 | SITE-AC24 | Generated index files and `site/dist/` SHALL NOT be committed. | M | B |
 | SITE-AC25 | `npm run typecheck` and the test suites of the root and `site/` SHALL pass in CI. | M | B |
 | SITE-AC26 | The site, generator and this spec SHALL contain English text only. | M | B |
 | SITE-AC27 | Every interactive control SHALL be reachable by keyboard and have an accessible name; the layout SHALL work from 360 px wide. | S | R |
+| SITE-AC28 | THE generator SHALL give each hook handler the `sideEffects` and each MCP server the `auth`, `dataAccessed` and `tools` declared in `metadata.permissions`, and SHALL warn about a hook or server without a declaration. | M | T |
+| SITE-AC29 | THE hook page SHALL show event, matcher, command and side effects, and THE MCP page SHALL show transport, command or URL, auth, data accessed and tools (or "discovered at runtime"); an undeclared field SHALL say "not declared". | M | T |
+| SITE-AC30 | WHEN a markdown body contains a ```` ```mermaid ```` block THE site SHALL render it as a "Diagram" block with the source collapsed and a link to the document on GitHub, sanitised by DOMPurify. | M | T |
+| SITE-AC31 | THE Getting started page SHALL say that the committed project settings prompt collaborators to install, as README.md does. | M | T |

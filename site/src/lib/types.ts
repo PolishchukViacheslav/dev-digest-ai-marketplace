@@ -89,10 +89,19 @@ export interface CommandDetails {
   model: string | null;
 }
 
+export interface HookHandler {
+  matcher: string | null;
+  type: string;
+  command: string | null;
+  timeout: number | null;
+  /** From plugin.json metadata.permissions.hooks; null when the plugin does not declare it. */
+  sideEffects: string | null;
+}
+
 export interface HookDetails {
   event: string;
   source: string;
-  handlers: Array<{ matcher: string | null; type: string; command: string | null; timeout: number | null }>;
+  handlers: HookHandler[];
 }
 
 export interface McpDetails {
@@ -104,7 +113,12 @@ export interface McpDetails {
   url: string | null;
   envKeys: string[];
   headerKeys: string[];
-  auth: string;
+  /** What the config references for authentication, names only: "none", "env: A, B", "headers: X". */
+  credentials: string;
+  /** From plugin.json metadata.permissions.mcp; null when the plugin does not declare them. */
+  auth: string | null;
+  dataAccessed: string | null;
+  /** Declared tool names; empty when they are only discovered at runtime. */
   tools: string[];
 }
 

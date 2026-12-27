@@ -17,7 +17,7 @@ function write(root, rel, content) {
   writeFileSync(p, typeof content === 'string' ? content : JSON.stringify(content, null, 2));
 }
 
-function plugin(root, name, { version = '1.0.0', deps = [], files = {} } = {}) {
+function plugin(root, name, { version = '1.0.0', deps = [], files = {}, permissions = {}, manifest = {} } = {}) {
   write(root, `plugins/${name}/.claude-plugin/plugin.json`, {
     name,
     version,
@@ -26,7 +26,8 @@ function plugin(root, name, { version = '1.0.0', deps = [], files = {} } = {}) {
     license: 'MIT',
     keywords: ['test'],
     dependencies: deps,
-    metadata: { owner: 'team', support: 'https://example.com', status: 'approved', permissions: { network: 'none', secrets: [] } },
+    metadata: { owner: 'team', support: 'https://example.com', status: 'approved', permissions: { network: 'none', secrets: [], ...permissions } },
+    ...manifest,
   });
   write(root, `plugins/${name}/README.md`, `# ${name}\n\n${README}`);
   write(root, `plugins/${name}/CHANGELOG.md`, `# Changelog\n\n## [${version}] - 2026-12-27\n\n### Added\n- first\n`);
@@ -154,4 +155,93 @@ test('a changed plugin must bump its version and ship a matching eval report', (
   r = validate({ root, base: 'base' });
   // Expect a clean result once the report matches the new version.
   assert.deepEqual(r.errors, []);
+});
+
+// Hooks and MCP servers (docs/PLUGIN-GUIDELINES.md#hooks-and-mcp-servers).
+const HOOKS_JSON = {
+  hooks: {
+    PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: '${CLAUDE_PLUGIN_ROOT}/scripts/guard.sh' }] }],
+    SessionStart: [{ hooks: [{ type: 'command', command: '${CLAUDE_PLUGIN_ROOT}/scripts/banner.sh' }] }],
+  },
+};
+const MCP_JSON = { mcpServers: { tickets: { type: 'http', url: 'https://mcp.example.invalid/tickets' } } };
+const DECLARED = {
+  hooks: [
+    { event: 'PreToolUse', matcher: 'Bash', sideEffects: 'blocks commands on the deny list; writes nothing' },
+    { event: 'SessionStart', sideEffects: 'prints a banner; writes nothing' },
+  ],
+  mcp: [{ server: 'tickets', auth: 'OAuth (browser sign-in)', dataAccessed: 'reads tickets of one project', tools: ['search_tickets'] }],
+};
+
+test('hooks and MCP servers declared in metadata.permissions pass', (t) => {
+  const root = marketplace(['alpha']);
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  plugin(root, 'alpha', { permissions: DECLARED, files: { 'hooks/hooks.json': HOOKS_JSON, '.mcp.json': MCP_JSON } });
+  const r = validate({ root });
+  // Expect no errors: every hook event and the server have an entry with the required text.
+  assert.deepEqual(r.errors, []);
+});
+
+test('an undeclared hook event or MCP server is rejected, from config files and from inline plugin.json', (t) => {
+  const root = marketplace(['alpha', 'beta']);
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  plugin(root, 'alpha', { files: { 'hooks/hooks.json': HOOKS_JSON, '.mcp.json': MCP_JSON } });
+  plugin(root, 'beta', { manifest: { hooks: { hooks: { Stop: [{ hooks: [{ type: 'command', command: 'true' }] }] } }, mcpServers: { docs: { command: 'node', args: ['server.js'] } } } });
+  const r = validate({ root });
+  // Expect one error per undeclared handler and server, in both plugins.
+  assert.ok(r.errors.some((e) => e.startsWith('plugins/alpha: hook PreToolUse (matcher "Bash") is not declared in metadata.permissions.hooks')));
+  assert.ok(r.errors.some((e) => e.startsWith('plugins/alpha: hook SessionStart is not declared')));
+  assert.ok(r.errors.some((e) => e.startsWith('plugins/alpha: MCP server "tickets" is not declared in metadata.permissions.mcp')));
+  assert.ok(r.errors.some((e) => e.startsWith('plugins/beta: hook Stop is not declared')));
+  assert.ok(r.errors.some((e) => e.startsWith('plugins/beta: MCP server "docs" is not declared')));
+});
+
+test('empty sideEffects, auth or dataAccessed are rejected', (t) => {
+  const root = marketplace(['alpha']);
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  plugin(root, 'alpha', {
+    permissions: {
+      hooks: [{ event: 'PreToolUse', matcher: 'Bash', sideEffects: ' ' }, { event: 'SessionStart', sideEffects: 'prints a banner' }],
+      mcp: [{ server: 'tickets', auth: '', tools: 'search_tickets' }],
+    },
+    files: { 'hooks/hooks.json': HOOKS_JSON, '.mcp.json': MCP_JSON },
+  });
+  const r = validate({ root });
+  // Expect the blank side effects, the missing auth and data accessed, and the malformed tools to be reported.
+  assert.ok(r.errors.some((e) => e.includes('metadata.permissions.hooks[0] (PreToolUse) needs a non-empty sideEffects')));
+  assert.ok(r.errors.some((e) => e.includes('metadata.permissions.mcp[0] ("tickets") needs a non-empty auth')));
+  assert.ok(r.errors.some((e) => e.includes('metadata.permissions.mcp[0] ("tickets") needs a non-empty dataAccessed')));
+  assert.ok(r.errors.some((e) => e.includes('metadata.permissions.mcp[0].tools must be a list of tool names')));
+  // Expect no "not declared" error: the entries exist, only their text is missing.
+  assert.ok(!r.errors.some((e) => e.includes('is not declared')));
+});
+
+test('declarations for a hook event, matcher or MCP server the plugin does not have are rejected', (t) => {
+  const root = marketplace(['alpha', 'beta']);
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  plugin(root, 'alpha', {
+    permissions: {
+      ...DECLARED,
+      hooks: [...DECLARED.hooks, { event: 'PreToolUse', matcher: 'Edit', sideEffects: 'x' }],
+      mcp: [...DECLARED.mcp, { server: 'ghost', auth: 'none', dataAccessed: 'nothing' }],
+    },
+    files: { 'hooks/hooks.json': HOOKS_JSON, '.mcp.json': MCP_JSON },
+  });
+  plugin(root, 'beta', { permissions: { hooks: [{ event: 'Stop', sideEffects: 'writes a summary' }] } });
+  const r = validate({ root });
+  // Expect the unknown matcher, the unknown server and the event of a plugin without hooks to be reported.
+  assert.ok(r.errors.some((e) => e === 'plugins/alpha: metadata.permissions.hooks[2] names matcher "Edit", which no PreToolUse handler uses'));
+  assert.ok(r.errors.some((e) => e === 'plugins/alpha: metadata.permissions.mcp[1] names MCP server "ghost", but the plugin has no such server'));
+  assert.ok(r.errors.some((e) => e === 'plugins/beta: metadata.permissions.hooks[0] names hook event "Stop", but the plugin has no Stop hook'));
+  assert.equal(r.errors.length, 3);
+});
+
+test('an invalid hooks.json or .mcp.json is reported', (t) => {
+  const root = marketplace(['alpha']);
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  plugin(root, 'alpha', { files: { 'hooks/hooks.json': '{ "hooks": ', '.mcp.json': '[1, 2]' } });
+  const r = validate({ root });
+  // Expect a parse error for hooks.json and a shape error for .mcp.json.
+  assert.ok(r.errors.some((e) => e.startsWith('plugins/alpha: invalid hooks config plugins/alpha/hooks/hooks.json')));
+  assert.ok(r.errors.some((e) => e === 'plugins/alpha: plugins/alpha/.mcp.json has no MCP server map'));
 });

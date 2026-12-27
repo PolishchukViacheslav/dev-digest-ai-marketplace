@@ -7,8 +7,11 @@ import { firstHeading, firstParagraph, listItems, parseChangelog, section, toPla
 import { compareVersions, satisfies } from './semver.mjs';
 import { headCommit, lastCommitFor, listTags, originUrl } from './git.mjs';
 import { buildRss } from './rss.mjs';
+import {
+  HOOKS_FILE, MCP_FILE, configSources, hookEvents, mcpDeclarationFor, mcpServers, permissionDeclarations, sideEffectsFor,
+} from './hooks-mcp.mjs';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 export const KINDS = ['plugin', 'skill', 'agent', 'command', 'hook', 'mcp'];
 export const STATUSES = ['experimental', 'approved', 'default-on', 'required', 'deprecated'];
 const COMPONENT_KINDS = KINDS.slice(1);
@@ -305,6 +308,8 @@ function collectPlugin(ctx, { entry, name, dir, manifest }) {
     : null;
 
   const lastEval = readEvalReport(ctx, dir, name, version, github);
+  const declarations = permissionDeclarations(meta.permissions);
+  for (const problem of declarations.problems) report(`plugin "${name}": ${problem}`);
 
   const base = {
     plugin: name,
@@ -321,8 +326,8 @@ function collectPlugin(ctx, { entry, name, dir, manifest }) {
     ...collectSkills(ctx, dir, manifest, base, github),
     ...collectAgents(ctx, dir, manifest, base, github),
     ...collectCommands(ctx, dir, manifest, base, github),
-    ...collectHooks(ctx, dir, manifest, base, github),
-    ...collectMcpServers(ctx, dir, manifest, meta, base, github),
+    ...collectHooks(ctx, dir, manifest, declarations, base, github),
+    ...collectMcpServers(ctx, dir, manifest, declarations, base, github),
   ];
 
   const componentCounts = Object.fromEntries(COMPONENT_KINDS.map((kind) => [kind, 0]));
@@ -645,70 +650,33 @@ function collectCommands(ctx, dir, manifest, base, github) {
   return out;
 }
 
-/** JSON config sources: the default file plus a manifest field (path, inline object, or an array of both). */
-function configSources(ctx, dir, defaultFile, declared, label, kind) {
-  const sources = [];
-  const defaultPath = path.join(dir, defaultFile);
-  const manifestRel = ctx.rel(path.join(dir, '.claude-plugin', 'plugin.json'));
-  const load = (full) => {
-    const rel = ctx.rel(full);
-    try {
-      sources.push({ rel, data: JSON.parse(fs.readFileSync(full, 'utf8')) });
-    } catch (error) {
-      ctx.report(`${label}: invalid ${kind} config ${rel} (${error.message}), skipped`);
-    }
-  };
-  if (isFile(defaultPath)) load(defaultPath);
-  for (const item of asArray(declared)) {
-    if (typeof item === 'string') {
-      if (!item.toLowerCase().endsWith('.json')) {
-        ctx.report(`${label}: ${kind} source "${item}" is not a JSON file and is not indexed`);
-        continue;
-      }
-      const full = resolveInside(ctx, dir, item, label);
-      if (!full) continue;
-      if (full === defaultPath) continue;
-      if (isFile(full)) load(full);
-      else ctx.report(`${label}: ${kind} config "${item}" not found, skipped`);
-    } else if (item && typeof item === 'object') {
-      sources.push({ rel: manifestRel, data: item });
-    }
-  }
-  return sources;
+function hookSources(ctx, dir, manifest, label) {
+  return configSources({
+    dir, defaultFile: HOOKS_FILE, declared: manifest.hooks, kind: 'hooks', rel: ctx.rel, label,
+    report: (message) => ctx.report(`${message}, skipped`),
+  });
 }
 
-function collectHooks(ctx, dir, manifest, base, github) {
+function mcpSources(ctx, dir, manifest, label) {
+  return configSources({
+    dir, defaultFile: MCP_FILE, declared: manifest.mcpServers, kind: 'MCP', rel: ctx.rel, label,
+    report: (message) => ctx.report(`${message}, skipped`),
+  });
+}
+
+function collectHooks(ctx, dir, manifest, declarations, base, github) {
   const label = `plugin "${base.plugin}"`;
-  const events = new Map();
-  for (const { rel, data } of configSources(ctx, dir, path.join('hooks', 'hooks.json'), manifest.hooks, label, 'hooks')) {
-    const map = data && typeof data.hooks === 'object' && !Array.isArray(data.hooks) ? data.hooks : data;
-    if (!map || typeof map !== 'object' || Array.isArray(map)) {
-      ctx.report(`${label}: ${rel} has no hooks map, skipped`);
-      continue;
-    }
-    for (const [event, groups] of Object.entries(map)) {
-      if (!Array.isArray(groups)) continue;
-      const record = events.get(event) ?? { sources: new Set(), handlers: [], description: null };
-      record.sources.add(rel);
-      if (!record.description && typeof data.description === 'string') record.description = data.description.trim();
-      for (const group of groups) {
-        const matcher = str(group?.matcher);
-        for (const hook of asArray(group?.hooks)) {
-          if (!hook || typeof hook !== 'object') continue;
-          record.handlers.push({
-            matcher,
-            type: str(hook.type) ?? 'command',
-            command: str(hook.command) ?? str(hook.url) ?? str(hook.prompt) ?? null,
-            timeout: numberOrNull(hook.timeout),
-          });
-        }
-      }
-      events.set(event, record);
-    }
-  }
+  const events = hookEvents(hookSources(ctx, dir, manifest, label), { label, report: (message) => ctx.report(`${message}, skipped`) });
   const out = [];
   for (const [event, record] of events) {
-    const source = [...record.sources][0];
+    const source = record.sources[0];
+    const handlers = record.handlers.map((handler) => ({
+      ...handler,
+      sideEffects: sideEffectsFor(declarations.hooks, event, handler.matcher),
+    }));
+    if (handlers.some((handler) => handler.sideEffects === null)) {
+      ctx.report(`hook:${base.plugin}:${event}: side effects are not declared in metadata.permissions.hooks`);
+    }
     out.push({
       ...artifactBase(ctx, base, 'hook', event, {
         displayName: event,
@@ -717,29 +685,27 @@ function collectHooks(ctx, dir, manifest, base, github) {
         sourcePath: source,
         githubUrl: github(source),
         bodyRef: null,
-        searchText: [event, ...record.handlers.map((h) => [h.matcher, h.command].filter(Boolean).join(' '))].join(' '),
-        hook: { event, source, handlers: record.handlers },
+        searchText: [event, ...handlers.map((h) => [h.matcher, h.command, h.sideEffects].filter(Boolean).join(' '))].join(' '),
+        hook: { event, source, handlers },
       }),
     });
   }
   return out;
 }
 
-function collectMcpServers(ctx, dir, manifest, meta, base, github) {
+/** What the server's config references for authentication: names only, never values (SITE-AC10). */
+function credentialsOf(config, envKeys, headerKeys) {
+  return [
+    envKeys.length ? `env: ${envKeys.join(', ')}` : null,
+    headerKeys.length ? `headers: ${headerKeys.join(', ')}` : null,
+    config.headersHelper ? 'headers helper' : null,
+    config.oauth ? 'OAuth' : null,
+  ].filter(Boolean).join('; ') || 'none';
+}
+
+function collectMcpServers(ctx, dir, manifest, declarations, base, github) {
   const label = `plugin "${base.plugin}"`;
-  const servers = new Map();
-  for (const { rel, data } of configSources(ctx, dir, '.mcp.json', manifest.mcpServers, label, 'MCP')) {
-    const map = data && typeof data.mcpServers === 'object' && !Array.isArray(data.mcpServers) ? data.mcpServers : data;
-    if (!map || typeof map !== 'object' || Array.isArray(map)) {
-      ctx.report(`${label}: ${rel} has no MCP server map, skipped`);
-      continue;
-    }
-    for (const [server, config] of Object.entries(map)) {
-      if (!config || typeof config !== 'object' || Array.isArray(config)) continue;
-      servers.set(server, { rel, config });
-    }
-  }
-  const toolsByServer = meta.mcpTools && typeof meta.mcpTools === 'object' ? meta.mcpTools : {};
+  const servers = mcpServers(mcpSources(ctx, dir, manifest, label), { label, report: (message) => ctx.report(`${message}, skipped`) });
   const out = [];
   for (const [server, { rel, config }] of servers) {
     const envKeys = Object.keys(config.env && typeof config.env === 'object' ? config.env : {});
@@ -747,13 +713,13 @@ function collectMcpServers(ctx, dir, manifest, meta, base, github) {
     const transport = ['stdio', 'http', 'sse'].includes(config.type)
       ? config.type
       : config.url ? 'http' : config.command ? 'stdio' : 'unknown';
-    const auth = [
-      envKeys.length ? `env: ${envKeys.join(', ')}` : null,
-      headerKeys.length ? `headers: ${headerKeys.join(', ')}` : null,
-      config.headersHelper ? 'headers helper' : null,
-      config.oauth ? 'OAuth' : null,
-    ].filter(Boolean).join('; ') || 'none';
-    const tools = strings(toolsByServer[server]);
+    const declared = mcpDeclarationFor(declarations.mcp, server);
+    if (!declared?.auth || !declared?.dataAccessed) {
+      ctx.report(`mcp:${base.plugin}:${server}: auth and data accessed are not declared in metadata.permissions.mcp`);
+    }
+    const auth = declared?.auth ?? null;
+    const dataAccessed = declared?.dataAccessed ?? null;
+    const tools = declared?.tools ?? [];
     const command = str(config.command);
     const url = str(config.url);
     out.push(artifactBase(ctx, base, 'mcp', server, {
@@ -763,8 +729,11 @@ function collectMcpServers(ctx, dir, manifest, meta, base, github) {
       sourcePath: rel,
       githubUrl: github(rel),
       bodyRef: null,
-      searchText: [server, command, url, ...tools, ...envKeys].filter(Boolean).join(' '),
-      mcp: { server, source: rel, transport, command, args: strings(config.args), url, envKeys, headerKeys, auth, tools },
+      searchText: [server, command, url, auth, dataAccessed, ...tools, ...envKeys].filter(Boolean).join(' '),
+      mcp: {
+        server, source: rel, transport, command, args: strings(config.args), url, envKeys, headerKeys,
+        credentials: credentialsOf(config, envKeys, headerKeys), auth, dataAccessed, tools,
+      },
     }));
   }
   return out;
