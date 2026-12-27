@@ -41,6 +41,11 @@ describe('semver', () => {
 });
 
 describe('markdown helpers', () => {
+  it('keeps placeholders inside code spans and drops only real HTML tags from summaries', () => {
+    const [release] = parseChangelog('## [1.1.1] - 2026-12-27\n\n### Fixed\n\n- `claude plugin eval <plugin>@<marketplace>` alone; the reply states `<n>/<n> covered`. <br/>Done.\n');
+    // Placeholders in code spans survive; the <br/> tag outside code is removed.
+    assert.equal(release.summary, 'claude plugin eval <plugin>@<marketplace> alone; the reply states <n>/<n> covered. Done.');
+  });
   const doc = [
     '# Title', '', 'First paragraph with `code` and [a link](x.md).', '', '## When to use', '',
     '- "Quoted request"', '- Second request', '  continues here', '', '```md', '## Not a heading', '```', '',
